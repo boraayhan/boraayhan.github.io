@@ -35,7 +35,8 @@ def render(width, height, mobile=False):
         draw.line((0, round(y * step), width, round(y * step)),
                   fill=grid_color, width=max(1, round(scale)))
 
-    for plate in PLATES:
+    for source_plate in PLATES:
+        plate = source_plate if mobile else {**source_plate, **source_plate.get("desktop", {})}
         art = Image.open(ROOT / plate["src"].lstrip("/")).convert("RGBA")
         fraction = number(plate["width"]) / 100
         art_width = logical_width * fraction

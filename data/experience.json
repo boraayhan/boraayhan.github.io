@@ -4,7 +4,22 @@
       "label": null,
       "entries": [
         {
-          "title": "Guidance, Navigation, Control (GNC) Lead",
+          "title": "B.S. Mechanical Engineering, Minor in Robotics",
+          "org": "The University of Texas at Austin",
+          "href": "https://utexas.edu",
+          "logo": "/assets/icons/logos/ut-austin.svg",
+          "logoLight": true,
+          "education": true,
+          "date": "May 2028",
+          "dateShort": "May '28",
+          "location": "Austin, TX",
+          "skills": [],
+          "description": [
+            "Robotics Honors, Engineering Honors, ASME Member, AIAA Member."
+          ]
+        },
+        {
+          "title": "Guidance Software Lead, Chief Test Pilot",
           "org": "Texas Aerial Robotics",
           "href": "https://texasaerialrobotics.netlify.app/",
           "logo": "/assets/icons/logos/texas-aerial-robotics-small.webp",
@@ -73,7 +88,7 @@
           "description": []
         },
         {
-          "title": "Proposal Writer",
+          "title": "Proposal Writer, Review Panel Chairman",
           "org": "L’SPACE NASA Proposal Writing and Evaluation Experience",
           "href": "https://www.lspace.asu.edu/",
           "date": "Sep. 2026 – present",
@@ -87,20 +102,6 @@
             "Integration Engineer for data triage project (NASA Taxonomy TX05.3.1: Disruption Tolerant Networking)."
           ],
           "logo": "/assets/icons/logos/lspace.svg"
-        },
-        {
-          "title": "B.S. Mechanical Engineering, Minor in Robotics",
-          "org": "The University of Texas at Austin",
-          "href": "https://utexas.edu",
-          "logo": "/assets/icons/logos/ut-austin.svg",
-          "logoLight": true,
-          "education": true,
-          "date": "May 2028",
-          "location": "Austin, TX",
-          "skills": [],
-          "description": [
-            "Robotics Honors, Engineering Honors, ASME Member, AIAA Member."
-          ]
         }
       ]
     },
@@ -165,12 +166,7 @@
             "Organized internal PDR and external industry CDR with CONOPS, state diagrams, and risk assessment."
           ],
           "logo": "/assets/icons/logos/arapahoe-rocketry-small.webp"
-        }
-      ]
-    },
-    {
-      "label": "Volunteering",
-      "entries": [
+        },
         {
           "title": "Museum Docent",
           "org": "Denver Museum of Nature and Science",
@@ -191,11 +187,11 @@
           "description": [],
           "logo": "/assets/icons/logos/cgtsb.svg"
         }
-      ],
-      "fullOnly": true
+      ]
     },
     {
       "label": "Awards",
+      "showLogos": false,
       "entries": [
         {
           "title": "National Merit Scholarship",
@@ -226,7 +222,6 @@
           "date": "2026",
           "skills": [],
           "description": [],
-          "fullOnly": true,
           "logo": "/assets/icons/logos/presidential-scholars-small.webp"
         },
         {

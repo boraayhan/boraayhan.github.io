@@ -32,10 +32,18 @@ DESKTOP_FILTER = (
     "scale=w='min(1280,iw)':h='min(720,ih)':"
     "force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos"
 )
-MOBILE_FILTER = (
-    "crop=w='min(iw,ih*9/16)':h='min(ih,iw*16/9)',"
-    "scale=432:768:flags=lanczos"
-)
+MOBILE_CROP = "crop=w='min(iw,ih*9/16)':h='min(ih,iw*16/9)'"
+MOBILE_SCALE = "scale=432:768:flags=lanczos"
+MOBILE_FILTER = f"{MOBILE_CROP},{MOBILE_SCALE}"
+# FFmpeg crop x positions in source pixels. The y crop stays centered.
+MOBILE_HORIZONTAL_CROPS = {
+    "tar_drone_flight.mov": "(iw-ow)/2+294",
+    # Hold through the first volley, ease right from 2.40 to 4.12 s, then hold.
+    "shooting_targeting_algorithm.MOV": (
+        "st(0,clip((t-2.40)/(4.12-2.40),0,1));"
+        "(iw-ow)/2+524*ld(0)*ld(0)*(3-2*ld(0))"
+    ),
+}
 
 
 def run(command):
@@ -65,11 +73,19 @@ def describe(ffprobe, path):
 def optimize(ffmpeg, ffprobe, filename):
     source = MEDIA / filename
     outputs = []
-    for suffix, video_filter, quality, maxrate, bufsize in (
-        ("", DESKTOP_FILTER, "26", "1800k", "3600k"),
-        ("-mobile", MOBILE_FILTER, "28", "650k", "1300k"),
-    ):
-        destination = MEDIA / "optimized" / f"{source.stem.lower()}{suffix}.mp4"
+    stem = source.stem.lower()
+    variants = [
+        (f"optimized/{stem}.mp4", DESKTOP_FILTER, "26", "1800k", "3600k"),
+        (f"optimized/{stem}-mobile.mp4", MOBILE_FILTER, "28", "650k", "1300k"),
+    ]
+    crop_x = MOBILE_HORIZONTAL_CROPS.get(filename)
+    if crop_x is not None:
+        crop = f"{MOBILE_CROP}:x='{crop_x}',{MOBILE_SCALE}"
+        variants.append((f"mobile_cover_video/{stem}.mp4", crop, "28", "650k", "1300k"))
+
+    for path, video_filter, quality, maxrate, bufsize in variants:
+        destination = MEDIA / path
+        destination.parent.mkdir(exist_ok=True)
         run([
             ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
             "-filter_threads", "1", "-i", str(source),
@@ -112,7 +128,6 @@ def main():
     if not ffprobe:
         parser.error("ffprobe must be installed alongside FFmpeg or on PATH")
 
-    (MEDIA / "optimized").mkdir(exist_ok=True)
     with ThreadPoolExecutor(max_workers=2) as pool:
         videos = list(pool.map(lambda name: optimize(ffmpeg, ffprobe, name), SOURCES))
     posters = [poster(ffmpeg, "", DESKTOP_FILTER, arguments.poster_time),

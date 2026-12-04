@@ -6,20 +6,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bora Ayhan</title>
     <meta name="description" content="Engineering projects, robotics research, and experience from Bora Ayhan.">
+    <link rel="canonical" href="https://boraayhan.com/">
     <meta name="theme-color" content="#101418">
     <link rel="icon" type="image/png" href="/assets/icons/favicon.png">
-    <link rel="preload" as="image" href="/assets/cover_video/hero-poster-mobile.webp" media="(max-width: 768px)" fetchpriority="high">
-    <link rel="preload" as="image" href="/assets/cover_video/hero-poster.webp" media="(min-width: 769px)" fetchpriority="high">
-    <link rel="stylesheet" href="/style.css?v=3">
-    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/space-grotesk-latin.woff2" crossorigin>
+    <link rel="stylesheet" href="/style.css?v=101">
+    <noscript><style>.hero-poster { display: block; }</style></noscript>
+    <link rel="preload" as="font" type="font/otf" href="/assets/fonts/Erbaum-Book.otf" crossorigin>
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "Person",
+            "@id": "https://boraayhan.com/#person",
+            "name": "Bora Ayhan",
+            "url": "https://boraayhan.com/",
+            "image": "https://boraayhan.com/assets/icons/headshot.png",
+            "description": "Mechanical engineering student at The University of Texas at Austin, minoring in robotics and working on robotics and UAV flight software.",
+            "affiliation": {
+                "@type": "CollegeOrUniversity",
+                "name": "The University of Texas at Austin",
+                "url": "https://utexas.edu"
+            },
+            "sameAs": [
+                "https://github.com/boraayhan",
+                "https://www.linkedin.com/in/bora-ayhan"
+            ]
+        }
+    </script>
 </head>
 
 <body>
-    <nav class="side-nav" aria-label="Primary">
+    <nav class="site-nav" aria-label="Primary">
+        <span class="site-nav-brand">BORA AYHAN</span>
         <ul>
-            <li><a class="nav-link" href="#home">Home</a></li>
+            <li class="desktop-nav-item"><a class="nav-link" href="#home">Home</a></li>
             <li><a class="nav-link" href="#experience">Experience</a></li>
-            <li><a class="nav-link" href="#projects">Projects</a></li>
+            <li class="desktop-nav-item"><a class="nav-link" href="#projects">Projects</a></li>
+            <li><a class="nav-link" href="#contact">Contact</a></li>
+            <li><a class="nav-link" href="/resume.pdf" target="_blank" rel="noopener noreferrer">Resume (PDF)</a></li>
         </ul>
     </nav>
 
@@ -28,45 +51,35 @@
             <div id="opening-bg" aria-hidden="true">
                 <picture class="hero-poster">
                     <source media="(max-width: 768px)" srcset="/assets/cover_video/hero-poster-mobile.webp">
-                    <img src="/assets/cover_video/hero-poster.webp" alt="" width="1280" height="720" fetchpriority="high">
+                    <img src="/assets/cover_video/hero-poster.webp" alt="" width="1280" height="720" loading="lazy">
                 </picture>
                 <video class="opening-bg-layer" muted playsinline preload="none" disablepictureinpicture></video>
                 <video class="opening-bg-layer" muted playsinline preload="none" disablepictureinpicture></video>
             </div>
             <div class="home-text">
-                <h1><span class="big-letter">B</span>ora<br><span class="big-letter">A</span>yhan</h1>
+                <h1><span class="big-letter">B</span>ora<br> <span class="big-letter">A</span>yhan</h1>
             </div>
         </section>
 
-        <section class="page-section" id="experience" aria-label="Experience">
+        <section class="page-section" id="experience" aria-labelledby="experience-title">
             <div class="section-content">
                 <header class="site-header">
                     <img src="/assets/icons/headshot-small.webp" data-preview-src="/assets/icons/headshot.png" alt="Bora Ayhan" class="pfp" width="96" height="96" loading="lazy" decoding="async">
                     <div class="site-header-text">
                         <h2>Bora Ayhan</h2>
                         <p class="site-subtitle">Engineer</p>
-                        <nav class="mobile-contacts" aria-label="Contact and résumé">
-                            <a href="https://www.linkedin.com/in/bora-ayhan" target="_blank"
-                                rel="noopener noreferrer" aria-label="LinkedIn profile" title="LinkedIn">
-                                <img src="/assets/icons/linkedin.webp" alt="">
-                            </a>
-                            <a class="contact-github" href="https://github.com/boraayhan" target="_blank"
-                                rel="noopener noreferrer" aria-label="GitHub profile" title="GitHub">
-                                <img src="/assets/icons/github.png" alt="">
-                            </a>
-                            <a class="contact-resume" href="/resume.pdf" target="_blank"
-                                rel="noopener noreferrer" aria-label="Open résumé PDF" title="Résumé PDF">
-                                <img src="/assets/icons/resume.jpg" alt="">
-                                <span>PDF</span>
-                            </a>
-                        </nav>
                     </div>
                 </header>
-                <div class="content">
-                    <div id="experience-list"><p class="experience-status" role="status">Loading experience…</p></div>
-                    <noscript><p>View my <a href="/resume.pdf">résumé</a> for experience and education.</p></noscript>
-                    <button class="experience-toggle" type="button"
-                        aria-expanded="false" aria-controls="experience-list" hidden>See details</button>
+                <div class="experience-content">
+                    <div class="content">
+                        <h2 class="section-title" id="experience-title">Experience</h2>
+                        <div id="experience-list"><p class="experience-status" role="status">Loading experience…</p></div>
+                        <noscript><p>View my <a href="/resume.pdf">résumé</a> for experience and education.</p></noscript>
+                        <template>
+                            <button class="experience-toggle" type="button"
+                                aria-expanded="false" aria-controls="experience-list" hidden>See details</button>
+                        </template>
+                    </div>
                 </div>
             </div>
         </section>
@@ -78,7 +91,13 @@
                     <ul class="bullets">
                         <li class="entry project-entry">
                             <div class="entry-text">
-                                <span class="entry-role">TALON Flight Computer <a class="project-title-link" href="https://github.com/boraayhan/TALON-Flight-Computer" target="_blank" rel="noopener noreferrer" aria-label="View TALON Flight Computer on GitHub">↗</a></span>
+                                <span class="entry-role">TALON Flight <span class="project-title-end">Computer
+                                        <a class="project-title-link" href="https://github.com/boraayhan/TALON-Flight-Computer"
+                                            target="_blank" rel="noopener noreferrer" aria-label="View TALON Flight Computer on GitHub">
+                                            <span class="external-link-badge" aria-hidden="true"></span>
+                                        </a>
+                                    </span>
+                                </span>
                                 <span class="entry-org">C++ flight software with autopilot, for Class 1
                                     UAVs</span>
                             </div>
@@ -94,7 +113,7 @@
                         </li>
                         <li class="entry project-entry" hidden>
                             <div class="entry-text">
-                                <span class="entry-role">Vector Mk2 Rocket <a class="project-title-link" href="https://github.com/ArapahoeRocketryClub/Rocket2/" target="_blank" rel="noopener noreferrer" aria-label="View Vector Mk2 Rocket on GitHub">↗</a></span>
+                                <span class="entry-role">Vector Mk2 <span class="project-title-end">Rocket <a class="project-title-link" href="https://github.com/ArapahoeRocketryClub/Rocket2/" target="_blank" rel="noopener noreferrer" aria-label="View Vector Mk2 Rocket on GitHub">↗</a></span></span>
                                 <span class="entry-org">Sensor-based    </span>
                             </div>
                             <div class="project-images">
@@ -113,9 +132,20 @@
                 </div>
             </div>
         </section>
+
+        <section id="contact" aria-labelledby="contact-title">
+            <div class="content">
+                <h2 class="section-title" id="contact-title">Contact</h2>
+                <ul class="bullets contact-links">
+                    <li><a href="mailto:NoCosecantOfTheta@gmail.com">Email</a></li>
+                    <li><a href="https://www.linkedin.com/in/bora-ayhan" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+                    <li><a href="https://github.com/boraayhan" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+                </ul>
+            </div>
+        </section>
     </main>
 
-    <script src="/script.js?v=3" defer></script>
+    <script src="/script.js?v=43" defer></script>
 </body>
 
 </html>

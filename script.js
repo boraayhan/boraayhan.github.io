@@ -1,9 +1,8 @@
 const COVER_VIDEOS = [
-  // [filename, speed, optional fixed position]
-  // Omit the position (or use null) to shuffle. 0 = first, 1 = second,
-  // -1 = last, -2 = second-last. Positions apply to every playback cycle.
-  ['tar_drone_flight.mov', 1.3],
-  ['shooting_targeting_algorithm.MOV', 1],
+  // [filename, speed, fixed position, mobile position override]
+  // Omit the position (or use null) to shuffle. 0 = first, 1 = second, -1 = last.
+  ['tar_drone_flight.mov', 1.3, null, 0],
+  ['shooting_targeting_algorithm.MOV', 1, null, 1],
   ['grace_lidar.mp4', 1.5],
   ['flight_controls_demo.mov', 1],
   ['ARIA_goofing_off.MOV', 1, -1],
@@ -38,27 +37,111 @@ const orderCoverVideos = (videos, random = Math.random) => {
 };
 
 const COVER_VIDEO_DIR = '/assets/cover_video/';
+const MOBILE_COVER_VIDEOS = {
+  'tar_drone_flight.mov': '/assets/cover_video/mobile_cover_video/tar_drone_flight.mp4',
+  'shooting_targeting_algorithm.MOV': '/assets/cover_video/mobile_cover_video/shooting_targeting_algorithm.mp4',
+};
 
-const layers =
-    Array.from(document.querySelectorAll('#opening-bg .opening-bg-layer'));
+const siteNav = document.querySelector('.site-nav');
+const heroTitle = document.querySelector('.home-text');
+const experienceSection = document.querySelector('#experience');
+const profileHeader = experienceSection?.querySelector('.site-header');
+const profilePhoto = profileHeader?.querySelector('.pfp');
+const profileText = profileHeader?.querySelector('.site-header-text');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+if (siteNav && experienceSection) {
+  const desktopNav = window.matchMedia('(width > 600px)');
+  let profileOpacity = 1;
+  let navDarkness = 0;
+  let titleExit = 0;
+  let titleClip = 0;
+  let previousScrollY = window.scrollY;
+
+  const updateNavVisibility = (event) => {
+    const nav = siteNav.getBoundingClientRect();
+    if (!desktopNav.matches) {
+      const experienceTop = experienceSection.getBoundingClientRect().top;
+      siteNav.classList.toggle('is-outside-hero', experienceTop <= nav.bottom);
+
+      if (!heroTitle) return;
+
+      const scrollY = window.scrollY;
+      const scrollStep = scrollY - previousScrollY;
+      previousScrollY = scrollY;
+      const titleTop = heroTitle.getBoundingClientRect().top;
+      const clearance = titleTop - nav.bottom - 4;
+      const initialClearance = clearance + Math.max(0, scrollY);
+      const exitDistance = Math.max(1, Math.min(nav.height * 1.5, initialClearance / 2));
+      const exit = reducedMotion.matches
+        ? Number(clearance <= 0)
+        : Math.max(0, Math.min(1, 1 - clearance / exitDistance));
+      if (titleExit !== exit) {
+        const fastExit = event?.type === 'scroll' && scrollStep >= 24 && exit > titleExit;
+        heroTitle.classList.toggle('is-fast-scroll-exit', fastExit);
+        titleExit = exit;
+        heroTitle.style.setProperty('--hero-title-exit', exit);
+      }
+
+      const clip = Math.max(0, nav.bottom - titleTop);
+      if (titleClip !== clip) {
+        titleClip = clip;
+        heroTitle.style.setProperty('--hero-title-clip', clip ? `${clip}px` : '');
+      }
+      return;
+    }
+
+    if (!profilePhoto || !profileText) return;
+
+    const photo = profilePhoto.getBoundingClientRect();
+    const text = profileText.getBoundingClientRect();
+    const profileTop = Math.min(photo.top, text.top);
+    const profileBottom = Math.max(photo.bottom, text.bottom);
+    const profileOffset = profileBottom - nav.bottom;
+    siteNav.classList.toggle('has-passed-profile', profileOffset <= 0);
+
+    const opacity = Math.max(0, Math.min(1, profileOffset / (profileBottom - profileTop)));
+    if (opacity !== profileOpacity) {
+      profileOpacity = opacity;
+      profileHeader.style.setProperty('--profile-opacity', opacity);
+    }
+
+    const darkness = 100 * Math.max(0, Math.min(1, -profileOffset / nav.height));
+    if (darkness !== navDarkness) {
+      navDarkness = darkness;
+      siteNav.style.setProperty('--nav-background-darkness', `${darkness}%`);
+    }
+  };
+
+  window.addEventListener('scroll', updateNavVisibility, { passive: true });
+  window.addEventListener('resize', updateNavVisibility);
+  reducedMotion.addEventListener('change', updateNavVisibility);
+  updateNavVisibility();
+}
+
+const openingBackground = document.getElementById('opening-bg');
+const layers = Array.from(openingBackground?.querySelectorAll('.opening-bg-layer') || []);
 
 if (layers.length === 2 && COVER_VIDEOS.length > 0) {
   const toggle = document.getElementById('hero-video-toggle');
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const mobileVideo = window.matchMedia('(max-width: 768px)').matches;
+  const playlist = mobileVideo
+    ? COVER_VIDEOS.map(([file, rate, position, mobilePosition]) => [file, rate, mobilePosition ?? position])
+    : COVER_VIDEOS;
   const connection = navigator.connection;
   const failedFiles = new Set();
   let index = 0;
   const orders = new Map();
   const clip = (i) => {
-    const cycle = Math.floor(i / COVER_VIDEOS.length);
-    if (!orders.has(cycle)) orders.set(cycle, orderCoverVideos(COVER_VIDEOS));
+    const cycle = Math.floor(i / playlist.length);
+    if (!orders.has(cycle)) orders.set(cycle, orderCoverVideos(playlist));
     // Keep preloaded clips stable, and discard completed cycles.
-    const currentCycle = Math.floor(index / COVER_VIDEOS.length);
+    const currentCycle = Math.floor(index / playlist.length);
     for (const cachedCycle of orders.keys()) {
       if (cachedCycle < currentCycle) orders.delete(cachedCycle);
     }
-    return orders.get(cycle)[i % COVER_VIDEOS.length];
+    return orders.get(cycle)[i % playlist.length];
   };
   let heroVisible = false;
   let userPaused = false;
@@ -72,32 +155,35 @@ if (layers.length === 2 && COVER_VIDEOS.length > 0) {
       heroVisible && !document.hidden && !userPaused && !prefersPoster();
   const otherLayer = (video) => layers.find((layer) => layer !== video);
 
-  const updateToggle = () => {
+  const updateVideoUI = () => {
+    const staticRequested = Boolean(prefersPoster());
+    openingBackground.classList.toggle('show-poster', staticRequested || (userPaused && !displayed));
     if (!toggle) return;
-    toggle.hidden = !controlAvailable || Boolean(prefersPoster());
+    toggle.hidden = !controlAvailable || staticRequested;
     const label = userPaused ? 'Play background video' : 'Pause background video';
     toggle.textContent = label;
     toggle.setAttribute('aria-label', label);
   };
 
   const findPlayable = (start) => {
-    if (failedFiles.size >= COVER_VIDEOS.length) return null;
+    if (failedFiles.size >= playlist.length) return null;
     // Include a full next cycle when the current shuffle is almost finished.
-    for (let i = start; i < start + COVER_VIDEOS.length * 2; i++) {
+    for (let i = start; i < start + playlist.length * 2; i++) {
       if (!failedFiles.has(clip(i)[0])) return i;
     }
     return null;
   };
 
-  const prime = (video, i) => {
+  const prime = (video, i, useMobileOverride = mobileVideo) => {
     const [file, rate] = clip(i);
     const stem = file.replace(/\.[^.]+$/, '').toLowerCase();
+    const mobileOverride = useMobileOverride ? MOBILE_COVER_VIDEOS[file] : null;
     video.dataset.file = file;
     video.dataset.rate = rate;
     video.dataset.playlistIndex = i;
     video.muted = true;
     video.preload = 'auto';
-    video.src = `${COVER_VIDEO_DIR}optimized/${stem}${mobileVideo ? '-mobile' : ''}.mp4`;
+    video.src = mobileOverride || `${COVER_VIDEO_DIR}optimized/${stem}${mobileVideo ? '-mobile' : ''}.mp4`;
     video.playbackRate = rate;
     video.load();
   };
@@ -124,15 +210,15 @@ if (layers.length === 2 && COVER_VIDEOS.length > 0) {
       if (video.error || error.name === 'NotSupportedError') return;
       userPaused = true;
       controlAvailable = true;
-      updateToggle();
+      updateVideoUI();
     });
   };
 
   const syncPlayback = () => {
     if (prefersPoster()) {
       layers.forEach((video) => video.classList.remove('is-active'));
-      updateToggle();
     }
+    updateVideoUI();
     if (!shouldPlay()) {
       layers.forEach((video) => video.pause());
       return;
@@ -159,7 +245,7 @@ if (layers.length === 2 && COVER_VIDEOS.length > 0) {
       video.removeAttribute('src');
       video.load();
     });
-    updateToggle();
+    updateVideoUI();
   };
 
   layers.forEach((video) => {
@@ -176,11 +262,11 @@ if (layers.length === 2 && COVER_VIDEOS.length > 0) {
       displayed = video;
       pending = null;
       index = Number(video.dataset.playlistIndex);
-      // Keep the poster or outgoing frame visible until this clip is playing.
+      // Keep the outgoing frame visible until this clip is playing.
       layers.forEach((layer) => layer.classList.toggle('is-active', layer === video));
       if (outgoing && outgoing !== video) outgoing.pause();
       controlAvailable = true;
-      updateToggle();
+      updateVideoUI();
     });
     video.addEventListener('timeupdate', () => {
       if (video !== displayed || pending || !shouldPlay()) return;
@@ -195,6 +281,11 @@ if (layers.length === 2 && COVER_VIDEOS.length > 0) {
     });
     video.addEventListener('error', () => {
       if (!video.error || !video.dataset.file) return;
+      if (video.getAttribute('src') === MOBILE_COVER_VIDEOS[video.dataset.file]) {
+        prime(video, Number(video.dataset.playlistIndex), false);
+        if (video === (pending || displayed)) syncPlayback();
+        return;
+      }
       failedFiles.add(video.dataset.file);
       console.warn('cover video failed to load:', video.getAttribute('src'));
       const start = Number(video.dataset.playlistIndex) + 1;
@@ -211,7 +302,6 @@ if (layers.length === 2 && COVER_VIDEOS.length > 0) {
   toggle?.addEventListener('click', () => {
     userPaused = !userPaused;
     if (!userPaused && !displayed && !pending) failedFiles.clear();
-    updateToggle();
     syncPlayback();
   });
   new IntersectionObserver(([entry]) => {
@@ -221,13 +311,13 @@ if (layers.length === 2 && COVER_VIDEOS.length > 0) {
   document.addEventListener('visibilitychange', syncPlayback);
   motionPreference.addEventListener('change', syncPlayback);
   connection?.addEventListener?.('change', syncPlayback);
-  updateToggle();
+  updateVideoUI();
 }
 
-const EXPERIENCE_DATA = '/data/experience.json';
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const EXPERIENCE_DATA = '/data/experience.json?v=4';
 
 const experienceMount = document.getElementById('experience-list');
+const experienceToggle = document.querySelector('.experience-toggle');
 if (experienceMount) experienceMount.setAttribute('aria-busy', 'true');
 
 const buildOrgIcon = (entry) => {
@@ -250,7 +340,12 @@ const buildOrgIcon = (entry) => {
   return logo;
 };
 
-const buildEntry = (entry) => {
+const compactExperienceDate = (date) => date.split(/\s+[–—-]\s+/).map((part) => {
+  if (/^present$/i.test(part)) return 'pres.';
+  return part.match(/\b\d{4}\b/)?.[0] ?? part;
+}).join('-');
+
+const buildEntry = (entry, showLogo) => {
   const li = document.createElement('li');
   li.className = 'entry';
   if (entry.fullOnly) {
@@ -259,17 +354,21 @@ const buildEntry = (entry) => {
   }
   if (entry.education) li.classList.add('education');
 
-  const link = document.createElement('a');
-  link.className = 'org-link';
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  link.href = entry.href;
-  link.setAttribute('aria-label', entry.org || entry.title);
-  link.appendChild(buildOrgIcon(entry));
+  const link = showLogo || entry.href ? document.createElement('a') : null;
+  if (link && entry.href) {
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.href = entry.href;
+  }
+  if (showLogo) {
+    link.className = 'org-link';
+    link.setAttribute('aria-label', entry.org || entry.title);
+    link.appendChild(buildOrgIcon(entry));
+    li.appendChild(link);
+  }
 
   const text = document.createElement('div');
   text.className = 'entry-text';
-
   const title = document.createElement('span');
   title.className = 'entry-role';
   title.textContent = entry.title || '';
@@ -282,17 +381,34 @@ const buildEntry = (entry) => {
     text.appendChild(org);
   }
 
-  li.append(link, text);
+  li.appendChild(text);
 
-  if (entry.date || entry.location) {
+  const sourceLink = showLogo ? null : link;
+  if (entry.date || entry.location || sourceLink) {
     const timing = document.createElement('div');
     timing.className = 'entry-timing';
-    timing.hidden = !experienceExpanded;
     if (entry.date) {
       const date = document.createElement('span');
       date.className = 'entry-date';
-      date.textContent = entry.date;
+      if (showLogo) {
+        const fullDate = document.createElement('span');
+        fullDate.className = 'entry-date-full';
+        fullDate.textContent = entry.date;
+        const shortDate = document.createElement('span');
+        shortDate.className = 'entry-date-short';
+        shortDate.setAttribute('aria-hidden', 'true');
+        shortDate.textContent = entry.dateShort ?? compactExperienceDate(entry.date);
+        date.append(fullDate, shortDate);
+      } else {
+        date.textContent = entry.date;
+      }
       timing.appendChild(date);
+    }
+    if (sourceLink) {
+      sourceLink.className = 'entry-source-link';
+      sourceLink.textContent = 'Link';
+      sourceLink.setAttribute('aria-label', `Link for ${entry.title}`);
+      timing.appendChild(sourceLink);
     }
     if (entry.location) {
       const location = document.createElement('span');
@@ -302,6 +418,8 @@ const buildEntry = (entry) => {
     }
     li.appendChild(timing);
   }
+
+  if (!experienceToggle) return li;
 
   const description =
       Array.isArray(entry.description) ? entry.description : [];
@@ -501,7 +619,6 @@ const closeEntryDetails = async (details, delay) => {
   details.style.maxHeight = '';
 };
 
-const experienceToggle = document.querySelector('.experience-toggle');
 let experienceExpanded = false;
 if (experienceToggle) experienceToggle.hidden = true;
 
@@ -511,7 +628,7 @@ if (experienceMount && experienceToggle) {
     experienceToggle.setAttribute('aria-expanded', String(experienceExpanded));
     experienceToggle.textContent = experienceExpanded ? 'Hide details' : 'See details';
 
-    experienceMount.querySelectorAll('[data-full-only], .entry-timing')
+    experienceMount.querySelectorAll('[data-full-only]')
         .forEach((element) => { element.hidden = !experienceExpanded; });
 
     const all = Array.from(experienceMount.querySelectorAll('.entry-details'));
@@ -552,18 +669,22 @@ if (experienceMount) {
 
           const list = document.createElement('ul');
           list.className = 'bullets';
+          const showLogos = section.showLogos !== false;
+          if (!showLogos) list.classList.add('entries-without-logos');
           if (section.fullOnly) {
             list.dataset.fullOnly = '';
             list.hidden = !experienceExpanded;
           }
           (section.entries ||
-           []).forEach((entry) => list.appendChild(buildEntry(entry)));
+           []).forEach((entry) => list.appendChild(buildEntry(entry, showLogos)));
           fragment.appendChild(list);
         });
 
         experienceMount.replaceChildren(fragment);
         experienceMount.setAttribute('aria-busy', 'false');
-        if (experienceToggle) experienceToggle.hidden = false;
+        if (!experienceToggle) return;
+
+        experienceToggle.hidden = false;
         experienceMount.querySelectorAll('.entry-description li')
             .forEach((line) => typewriterObserver.observe(line));
         const detailsObserver = new ResizeObserver((entries) => {

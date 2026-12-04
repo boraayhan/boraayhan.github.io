@@ -96,6 +96,8 @@ def main():
         stem = Path(filename).stem.lower()
         for suffix in ("", "-mobile"):
             check_reference(f"/assets/cover_video/optimized/{stem}{suffix}.mp4", script)
+    for value in re.findall(r"'(/assets/cover_video/mobile_cover_video/[^']+\.mp4)'", text):
+        check_reference(value, script)
 
     # Retained full-size logos are the reproducible optimizer's build inputs.
     optimizer = ROOT / "tools" / "optimize_images.py"

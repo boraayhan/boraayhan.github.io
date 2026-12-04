@@ -38,7 +38,13 @@
       "left": "48%",
       "width": "20vw",
       "tilt": -2,
-      "opacity": 0.05
+      "opacity": 0.05,
+      "desktop": {
+        "left": "56%",
+        "width": "30vw",
+        "tilt": 0,
+        "opacity": 0.12
+      }
     },
     {
       "src": "tools/blueprint-sources/cad-plan.png",

@@ -10,14 +10,15 @@ that same document. `/portfolio/` opens `assets/portfolio.pdf`.
 
 ## Hero videos
 
-`COVER_VIDEOS` in `script.js` accepts `[filename, speed, optionalPosition]`.
-Each cycle shuffles clips without a position into the remaining slots. Positions
-start at zero; negative positions count backward from the end:
+`COVER_VIDEOS` in `script.js` accepts `[filename, speed, position, mobilePosition]`.
+Both positions are optional. Each cycle shuffles clips without a position into
+the remaining slots. Positions start at zero, and negative positions count
+backward from the end:
 
 ```js
-['intro.mov', 1.3, 0]   // Always first
-['flight.mp4', 1]      // Shuffled
-['outro.mov', 0.5, -1] // Always last
+['intro.mov', 1.3, null, 0] // First on mobile, shuffled on desktop
+['flight.mp4', 1]          // Shuffled on both
+['outro.mov', 0.5, -1]     // Last on both
 ```
 
 Use `null` to explicitly leave a clip unpinned. Positions must be unique integers
@@ -26,9 +27,15 @@ within the playlist length. Preloading preserves each cycle's selected order.
 The originals are build inputs. Playback uses H.264 MP4 files in
 `assets/cover_video/optimized/`: desktop fits within 1280 × 720 and mobile uses
 a centered 432 × 768 crop. Both use 24 fps, no audio, and fast-start metadata.
-A small responsive poster appears immediately. Only the first visible clip
-loads at startup; the next is prepared near the end of playback. Reduced-motion
-and data-saving preferences keep the static poster. A button pauses/resumes video.
+`MOBILE_COVER_VIDEOS` in `script.js` maps original filenames to optional
+replacements in `assets/cover_video/mobile_cover_video/`. Mobile playback falls
+back to the centered crop if a replacement fails. The media generator uses
+`MOBILE_HORIZONTAL_CROPS` in `tools/optimize_media.py` to produce fixed and panning crops.
+
+The hero uses a solid background until the first clip starts. Only the first
+visible clip loads at startup. The next is prepared near the end of playback.
+A responsive poster is used for reduced motion, data saving, and when playback
+cannot start.
 
 After changing a source video, regenerate the variants with FFmpeg installed:
 
@@ -38,8 +45,8 @@ python tools/optimize_media.py
 
 Small headshot, logo, favicon, and project-image variants are generated with
 `python tools/optimize_images.py` (requires Pillow). Full-size originals remain
-available for previews and regeneration. Space Grotesk is served locally from
-`assets/fonts/`, with its license included.
+available for previews and regeneration. Erbaum Book is served locally from
+`assets/fonts/`.
 
 ## Blueprint background
 
