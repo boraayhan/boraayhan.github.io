@@ -260,8 +260,15 @@ button { font: inherit; }
 
 @media (max-width: 768px) {
   #home {
-    --hero-safe-pad: max(env(safe-area-inset-bottom, 0px), 2px);
-    min-height: calc(100lvh + var(--hero-safe-pad));
+    min-height: 100lvh;
+  }
+
+  #home::after {
+    background-image: linear-gradient(to bottom, transparent calc(100% - 4.5rem), var(--bg-main));
+  }
+
+  #experience .site-header {
+    padding-top: 5rem;
   }
 }
 
@@ -963,15 +970,9 @@ a:is(:hover, :focus-visible) > .external-link-badge {
   .home-text {
     position: absolute;
     right: max(var(--hero-gutter), env(safe-area-inset-right, 0px));
-    bottom: calc(max(1.5rem, env(safe-area-inset-bottom, 0px)) + 100lvh - 100svh + var(--hero-safe-pad));
+    top: calc(100svh - max(1.5rem, env(safe-area-inset-bottom, 0px)));
     width: 0;
     height: 0;
-  }
-
-  .opening-bg-layer[data-file="einstein_lidar.mp4"] {
-    top: auto;
-    bottom: 0;
-    height: calc(100% + 2.5rem);
   }
 
   .home-text h1 {

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Viewport probe</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            background: #101418;
+            color: #eee;
+            font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        #lvh-block {
+            height: 100lvh;
+            background: linear-gradient(#1d2630, #2c3a48);
+            border-bottom: 2px solid #ff3b30;
+        }
+
+        #below {
+            height: 60vh;
+            background: repeating-linear-gradient(45deg, #0a3d0a, #0a3d0a 10px, #000 10px, #000 20px);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 6px;
+            color: #7CFC7C;
+            font-weight: 700;
+        }
+
+        #fix-marker {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: calc(100lvh + env(safe-area-inset-bottom, 0px));
+            border-bottom: 2px solid #4aa3ff;
+            pointer-events: none;
+        }
+
+        #stripes {
+            height: 150vh;
+            background: repeating-linear-gradient(to bottom, #fff 0 2px, #000 2px 4px);
+        }
+
+        #stripes .lbl {
+            display: block;
+            background: #ff2d55;
+            color: #fff;
+            font-weight: 700;
+            font-size: 11px;
+            padding: 3px 6px;
+        }
+
+        #panel {
+            position: fixed;
+            top: env(safe-area-inset-top, 0px);
+            left: 0;
+            right: 0;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.82);
+            padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+            max-height: 70lvh;
+            overflow: auto;
+        }
+
+        table { border-collapse: collapse; width: 100%; }
+        td { padding: 1px 4px 1px 0; vertical-align: top; }
+        td.k { color: #8aa0b4; white-space: nowrap; }
+        td.v { color: #fff; text-align: right; font-weight: 700; }
+        tr.hd td { color: #ffcc55; padding-top: 5px; border-top: 1px solid #2a3340; }
+        #scrolltest { margin-top: 6px; width: 100%; min-height: 34px; background: #3a2a40; color: #fff; border: 1px solid #6c4480; border-radius: 6px; font: inherit; }
+        #copy { margin-top: 6px; width: 100%; min-height: 34px; background: #223040; color: #fff; border: 1px solid #44566c; border-radius: 6px; font: inherit; }
+
+        #p-fix { position: fixed; inset: 0; visibility: hidden; pointer-events: none; }
+        #p-bot { position: fixed; bottom: 0; left: 0; height: 10px; width: 10px; visibility: hidden; pointer-events: none; }
+        .probe { position: absolute; visibility: hidden; width: 1px; left: -9999px; top: 0; }
+        #u-vh { height: 100vh; }
+        #u-svh { height: 100svh; }
+        #u-lvh { height: 100lvh; }
+        #u-dvh { height: 100dvh; }
+        #u-env {
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-right: env(safe-area-inset-right, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            padding-left: env(safe-area-inset-left, 0px);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="probe" id="u-vh"></div>
+    <div class="probe" id="u-svh"></div>
+    <div class="probe" id="u-lvh"></div>
+    <div class="probe" id="u-dvh"></div>
+    <div class="probe" id="u-env"></div>
+
+    <div id="p-fix"></div>
+    <div id="p-bot"></div>
+    <div id="fix-marker"></div>
+    <div id="lvh-block"></div>
+    <div id="below">BELOW 100lvh &mdash; THIS IS THE LEAK</div>
+
+    <div id="stripes">
+        <span class="lbl">SCROLL THIS UNDER THE STATUS BAR &mdash; CRISP = REAL LAYOUT, BLURRED = GLASS EFFECT</span>
+    </div>
+
+    <div id="panel">
+        <table id="out"></table>
+        <button id="scrolltest" type="button">Measure painted height (scroll test)</button>
+        <button id="copy" type="button">Copy all values</button>
+    </div>
+
+    <script>
+        var seen = {};
+        var scrollProbe = { max: null, painted: null };
+
+        function track(name, value) {
+            var s = seen[name];
+            if (!s) { seen[name] = { min: value, max: value }; return; }
+            if (value < s.min) s.min = value;
+            if (value > s.max) s.max = value;
+        }
+
+        function px(el) {
+            return el.getBoundingClientRect().height;
+        }
+
+        function r(n) {
+            return Math.round(n * 100) / 100;
+        }
+
+        function deepest() {
+            var x = Math.round(innerWidth / 2);
+            var best = 0;
+            for (var y = 600; y < 1100; y += 2) {
+                if (document.elementFromPoint(x, y)) best = y;
+            }
+            return best;
+        }
+
+        function read() {
+            var cs = getComputedStyle(document.getElementById('u-env'));
+            var vv = window.visualViewport;
+            var lvh = px(document.getElementById('u-lvh'));
+            var svh = px(document.getElementById('u-svh'));
+            var dvh = px(document.getElementById('u-dvh'));
+            var vh = px(document.getElementById('u-vh'));
+            var envTop = parseFloat(cs.paddingTop) || 0;
+            var envRight = parseFloat(cs.paddingRight) || 0;
+            var envBottom = parseFloat(cs.paddingBottom) || 0;
+            var envLeft = parseFloat(cs.paddingLeft) || 0;
+
+            track('innerHeight', window.innerHeight);
+            if (vv) track('vv.height', vv.height);
+            track('dvh', dvh);
+
+            return [
+                ['hd', 'UNITS', ''],
+                ['', '100vh', r(vh)],
+                ['', '100svh', r(svh)],
+                ['', '100lvh', r(lvh)],
+                ['', '100dvh', r(dvh)],
+                ['', 'lvh - svh', r(lvh - svh)],
+                ['hd', 'SAFE-AREA ENV', ''],
+                ['', 'inset-top', r(envTop)],
+                ['', 'inset-right', r(envRight)],
+                ['', 'inset-bottom', r(envBottom)],
+                ['', 'inset-left', r(envLeft)],
+                ['hd', 'SCREEN GEOMETRY', ''],
+                ['', 'screen.availHeight', r(screen.availHeight)],
+                ['', 'window.screenY', r(window.screenY)],
+                ['', 'window.screenTop', r(window.screenTop)],
+                ['', 'screen.h - screenY', r(screen.height - (window.screenY || 0))],
+                ['', 'outerH - screenY', r(window.outerHeight - (window.screenY || 0))],
+                ['hd', 'FIXED PROBE', ''],
+                ['', 'fixed inset:0 height', r(px(document.getElementById('p-fix')))],
+                ['', 'fixed bottom:0 .bottom', r(document.getElementById('p-bot').getBoundingClientRect().bottom)],
+                ['hd', 'HIT TEST', ''],
+                ['', 'deepest hit y', r(deepest())],
+                ['hd', 'SCROLL TEST', ''],
+                ['', 'scrollHeight', r(document.documentElement.scrollHeight)],
+                ['', 'maxScrollY', scrollProbe.max === null ? 'tap button' : r(scrollProbe.max)],
+                ['', 'painted = sh - maxY', scrollProbe.painted === null ? 'tap button' : r(scrollProbe.painted)],
+                ['hd', 'CANDIDATE HERO HEIGHTS', ''],
+                ['', 'lvh + inset-bottom', r(lvh + envBottom)],
+                ['', 'screen.height', r(screen.height)],
+                ['', 'screen - inset-top', r(screen.height - envTop)],
+                ['', 'shortfall vs screen', r(screen.height - envTop - (lvh + envBottom))],
+                ['hd', 'WINDOW', ''],
+                ['', 'innerHeight', r(window.innerHeight)],
+                ['', 'outerHeight', r(window.outerHeight)],
+                ['', 'docEl.clientHeight', r(document.documentElement.clientHeight)],
+                ['', 'devicePixelRatio', r(window.devicePixelRatio)],
+                ['', 'scrollY', r(window.scrollY)],
+                ['hd', 'VISUAL VIEWPORT', ''],
+                ['', 'vv.height', vv ? r(vv.height) : 'n/a'],
+                ['', 'vv.offsetTop', vv ? r(vv.offsetTop) : 'n/a'],
+                ['', 'vv.pageTop', vv ? r(vv.pageTop) : 'n/a'],
+                ['', 'vv.scale', vv ? r(vv.scale) : 'n/a'],
+                ['hd', 'OBSERVED RANGE', ''],
+                ['', 'innerHeight min/max', seen.innerHeight ? r(seen.innerHeight.min) + ' / ' + r(seen.innerHeight.max) : '-'],
+                ['', 'vv.height min/max', seen['vv.height'] ? r(seen['vv.height'].min) + ' / ' + r(seen['vv.height'].max) : '-'],
+                ['', 'dvh min/max', seen.dvh ? r(seen.dvh.min) + ' / ' + r(seen.dvh.max) : '-']
+            ];
+        }
+
+        function render() {
+            var rows = read();
+            var html = '';
+            for (var i = 0; i < rows.length; i++) {
+                var cls = rows[i][0] ? ' class="hd"' : '';
+                html += '<tr' + cls + '><td class="k">' + rows[i][1] + '</td><td class="v">' + rows[i][2] + '</td></tr>';
+            }
+            document.getElementById('out').innerHTML = html;
+        }
+
+        var queued = false;
+        function schedule() {
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(function () { queued = false; render(); });
+        }
+
+        document.getElementById('scrolltest').addEventListener('click', function () {
+            var sh = document.documentElement.scrollHeight;
+            var prev = window.scrollY;
+            window.scrollTo(0, 10000000);
+            setTimeout(function () {
+                scrollProbe.max = window.scrollY;
+                scrollProbe.painted = sh - window.scrollY;
+                window.scrollTo(0, prev);
+                render();
+            }, 350);
+        });
+
+        document.getElementById('copy').addEventListener('click', function () {
+            var rows = read();
+            var text = rows.map(function (row) {
+                return row[0] ? '\n[' + row[1] + ']' : row[1] + ': ' + row[2];
+            }).join('\n');
+            navigator.clipboard.writeText(text).then(function () {
+                document.getElementById('copy').textContent = 'Copied';
+            }, function () {
+                document.getElementById('copy').textContent = 'Copy failed';
+            });
+        });
+
+        addEventListener('scroll', schedule, { passive: true });
+        addEventListener('resize', schedule);
+        addEventListener('orientationchange', schedule);
+        if (window.visualViewport) {
+            visualViewport.addEventListener('resize', schedule);
+            visualViewport.addEventListener('scroll', schedule);
+        }
+        setInterval(schedule, 250);
+        render();
+    </script>
+</body>
+
+</html>
