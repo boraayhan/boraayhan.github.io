@@ -43,7 +43,6 @@ const MOBILE_COVER_VIDEOS = {
 };
 
 const siteNav = document.querySelector('.site-nav');
-const heroTitle = document.querySelector('.home-text');
 const experienceSection = document.querySelector('#experience');
 const profileHeader = experienceSection?.querySelector('.site-header');
 const profilePhoto = profileHeader?.querySelector('.pfp');
@@ -54,42 +53,12 @@ if (siteNav && experienceSection) {
   const desktopNav = window.matchMedia('(width > 600px)');
   let profileOpacity = 1;
   let navDarkness = 0;
-  let titleExit = 0;
-  let titleClip = 0;
-  let previousScrollY = window.scrollY;
 
-  const updateNavVisibility = (event) => {
+  const updateNavVisibility = () => {
     const nav = siteNav.getBoundingClientRect();
     if (!desktopNav.matches) {
       const experienceTop = experienceSection.getBoundingClientRect().top;
       siteNav.classList.toggle('is-outside-hero', experienceTop <= nav.bottom);
-
-      if (!heroTitle) return;
-
-      const scrollY = window.scrollY;
-      const scrollStep = scrollY - previousScrollY;
-      previousScrollY = scrollY;
-      const titleTop = heroTitle.getBoundingClientRect().top;
-      const clearance = titleTop - nav.bottom - 4;
-      const initialClearance = clearance + Math.max(0, scrollY);
-      const exitDistance = Math.max(1, Math.min(nav.height * 1.5, initialClearance / 2));
-      const exit = reducedMotion.matches
-        ? Number(clearance <= 0)
-        : Math.max(0, Math.min(1, 1 - clearance / exitDistance));
-      if (titleExit !== exit) {
-        const fastExit = event?.type === 'scroll' && scrollStep >= 24 && exit > titleExit;
-        heroTitle.classList.toggle('is-fast-scroll-exit', fastExit);
-        titleExit = exit;
-        heroTitle.style.setProperty('--hero-title-transform',
-          exit ? `translateX(calc(${exit} * var(--title-exit-distance)))` : '');
-      }
-
-      const clip = Math.max(0, nav.bottom - titleTop);
-      if (titleClip !== clip) {
-        titleClip = clip;
-        heroTitle.style.setProperty('--hero-title-mask',
-          clip ? `inset(${clip}px -0.25rem -0.25rem)` : '');
-      }
       return;
     }
 
@@ -117,7 +86,6 @@ if (siteNav && experienceSection) {
 
   window.addEventListener('scroll', updateNavVisibility, { passive: true });
   window.addEventListener('resize', updateNavVisibility);
-  reducedMotion.addEventListener('change', updateNavVisibility);
   updateNavVisibility();
 }
 
@@ -396,7 +364,7 @@ if (layers.length === 2 && COVER_VIDEOS.length > 0) {
   updateVideoUI();
 }
 
-const EXPERIENCE_DATA = '/data/experience.json?v=4';
+const EXPERIENCE_DATA = '/data/experience.json?v=5';
 
 const experienceMount = document.getElementById('experience-list');
 const experienceToggle = document.querySelector('.experience-toggle');
@@ -421,11 +389,6 @@ const buildOrgIcon = (entry) => {
   logo.className = entry.logoLight ? 'org-icon org-icon-light' : 'org-icon';
   return logo;
 };
-
-const compactExperienceDate = (date) => date.split(/\s+[–—-]\s+/).map((part) => {
-  if (/^present$/i.test(part)) return 'pres.';
-  return part.match(/\b\d{4}\b/)?.[0] ?? part;
-}).join('-');
 
 const buildEntry = (entry, showLogo) => {
   const li = document.createElement('li');
@@ -472,18 +435,7 @@ const buildEntry = (entry, showLogo) => {
     if (entry.date) {
       const date = document.createElement('span');
       date.className = 'entry-date';
-      if (showLogo) {
-        const fullDate = document.createElement('span');
-        fullDate.className = 'entry-date-full';
-        fullDate.textContent = entry.date;
-        const shortDate = document.createElement('span');
-        shortDate.className = 'entry-date-short';
-        shortDate.setAttribute('aria-hidden', 'true');
-        shortDate.textContent = entry.dateShort ?? compactExperienceDate(entry.date);
-        date.append(fullDate, shortDate);
-      } else {
-        date.textContent = entry.date;
-      }
+      date.textContent = entry.date;
       timing.appendChild(date);
     }
     if (sourceLink) {

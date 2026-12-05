@@ -260,7 +260,7 @@ button { font: inherit; }
 
 @media (max-width: 768px) {
   #home {
-    min-height: 100dvh;
+    min-height: 100lvh;
   }
 }
 
@@ -468,10 +468,6 @@ button { font: inherit; }
   font-size: clamp(0.8125rem, calc(0.75rem + 0.17vw), 0.9rem);
   letter-spacing: 0.02em;
   color: rgb(238 238 238 / 80%);
-}
-
-.entry-date-short {
-  display: none;
 }
 
 .entry-role {
@@ -963,25 +959,16 @@ a:is(:hover, :focus-visible) > .external-link-badge {
     white-space: nowrap;
   }
 
-  #home {
-    justify-content: flex-end;
-    padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+  .home-text {
+    position: absolute;
+    right: max(var(--hero-gutter), env(safe-area-inset-right, 0px));
+    bottom: calc(max(1.5rem, env(safe-area-inset-bottom, 0px)) + 100lvh - 100svh);
   }
 
   .opening-bg-layer[data-file="einstein_lidar.mp4"] {
     top: auto;
     bottom: 0;
     height: calc(100% + 2.5rem);
-  }
-
-  .home-text {
-    --title-exit-distance: calc(100% + max(var(--hero-gutter), env(safe-area-inset-right, 0px)) + 0.25rem);
-    transform: var(--hero-title-transform, none);
-    clip-path: var(--hero-title-mask, none);
-  }
-
-  .home-text.is-fast-scroll-exit {
-    transition: transform 360ms ease-out;
   }
 
   .home-text h1 {
@@ -1023,41 +1010,30 @@ a:is(:hover, :focus-visible) > .external-link-badge {
     background: rgb(16 20 24 / 45%);
   }
 
-  #experience-list .bullets:not(.entries-without-logos) .entry {
-    grid-template-columns: 1.25rem var(--experience-logo-size) minmax(0, 1fr);
-    grid-template-areas: 'timing logo text' '. . details';
-    column-gap: 0;
-    margin-inline-start: calc(-1 * var(--content-gutter));
+  #experience-list .entry {
+    grid-template-columns: var(--experience-logo-size) minmax(0, 1fr);
+    grid-template-areas: 'logo text' 'logo details' 'logo timing';
+    column-gap: 0.75rem;
   }
 
-  #experience-list .bullets:not(.entries-without-logos) .entry-text {
-    margin-inline-start: 0.5rem;
+  #experience-list .org-link {
+    align-self: start;
   }
 
-  #experience-list .bullets:not(.entries-without-logos) .entry-timing {
-    align-self: center;
-    align-items: center;
+  #experience-list .entries-without-logos .entry {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'text' 'details' 'timing';
+  }
+
+  #experience-list .entry-timing {
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: 0.125rem 0.75rem;
+    margin-top: 0.25rem;
   }
 
   #experience-list .entry-meta {
     display: none;
-  }
-
-  .entry-date-full {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .entry-date-short {
-    display: block;
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    font-size: 0.625rem;
-    line-height: 1;
-    white-space: nowrap;
   }
 
   .entry-description {
