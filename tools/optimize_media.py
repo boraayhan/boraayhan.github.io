@@ -23,7 +23,7 @@ MEDIA = ROOT / "assets" / "cover_video"
 SOURCES = (
     "tar_drone_flight.mov",
     "shooting_targeting_algorithm.MOV",
-    "grace_lidar.mp4",
+    "einstein_lidar.mp4",
     "flight_controls_demo.mov",
     "ARIA_goofing_off.MOV",
     "uav_cad.mp4",

@@ -3,7 +3,7 @@ const COVER_VIDEOS = [
   // Omit the position (or use null) to shuffle. 0 = first, 1 = second, -1 = last.
   ['tar_drone_flight.mov', 1.3, null, 0],
   ['shooting_targeting_algorithm.MOV', 1, null, 1],
-  ['grace_lidar.mp4', 1.5],
+  ['einstein_lidar.mp4', 1.5],
   ['flight_controls_demo.mov', 1],
   ['ARIA_goofing_off.MOV', 1, -1],
   ['uav_cad.mp4', 1],
@@ -80,13 +80,15 @@ if (siteNav && experienceSection) {
         const fastExit = event?.type === 'scroll' && scrollStep >= 24 && exit > titleExit;
         heroTitle.classList.toggle('is-fast-scroll-exit', fastExit);
         titleExit = exit;
-        heroTitle.style.setProperty('--hero-title-exit', exit);
+        heroTitle.style.setProperty('--hero-title-transform',
+          exit ? `translateX(calc(${exit} * var(--title-exit-distance)))` : '');
       }
 
       const clip = Math.max(0, nav.bottom - titleTop);
       if (titleClip !== clip) {
         titleClip = clip;
-        heroTitle.style.setProperty('--hero-title-clip', clip ? `${clip}px` : '');
+        heroTitle.style.setProperty('--hero-title-mask',
+          clip ? `inset(${clip}px -0.25rem -0.25rem)` : '');
       }
       return;
     }
@@ -117,6 +119,86 @@ if (siteNav && experienceSection) {
   window.addEventListener('resize', updateNavVisibility);
   reducedMotion.addEventListener('change', updateNavVisibility);
   updateNavVisibility();
+}
+
+if (siteNav) {
+  const sectionLinks = siteNav.querySelectorAll('.nav-link[href^="#"]');
+  let headingPulse;
+  let cancelSectionScroll;
+
+  const updateCurrentSection = () => {
+    for (const link of sectionLinks) {
+      if (link.hash === window.location.hash) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    }
+  };
+
+  window.addEventListener('hashchange', updateCurrentSection);
+  updateCurrentSection();
+
+  siteNav.addEventListener('click', (event) => {
+    const link = event.target.closest('.nav-link[href^="#"]');
+    if (!link || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    const section = document.getElementById(link.hash.slice(1));
+    const heading = section?.querySelector('h1, .section-title');
+    if (!heading) return;
+
+    cancelSectionScroll?.();
+    headingPulse?.cancel();
+    if (reducedMotion.matches) return;
+
+    event.preventDefault();
+    if (location.hash !== link.hash) {
+      history.pushState(null, '', link.hash);
+      updateCurrentSection();
+    }
+
+    const scrollRoot = document.scrollingElement;
+    const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+    const startY = window.scrollY;
+    const startTime = performance.now();
+    const interruption = new AbortController();
+    let frame;
+    cancelSectionScroll = () => {
+      cancelAnimationFrame(frame);
+      interruption.abort();
+      cancelSectionScroll = undefined;
+    };
+    for (const type of ['pointerdown', 'wheel', 'keydown', 'popstate', 'hashchange']) {
+      window.addEventListener(type, cancelSectionScroll, { passive: true, signal: interruption.signal });
+    }
+
+    const scrollToSection = (now) => {
+      const sectionY = window.scrollY + section.getBoundingClientRect().top - margin;
+      const maxY = scrollRoot.scrollHeight - scrollRoot.clientHeight;
+      const destinationY = Math.max(0, Math.min(sectionY, maxY));
+      const progress = reducedMotion.matches || Math.abs(destinationY - startY) < 1
+        ? 1 : Math.max(0, Math.min(1, (now - startTime) / 400));
+      const eased = 1 - (1 - progress) ** 3;
+      window.scrollTo({ top: startY + (destinationY - startY) * eased, behavior: 'instant' });
+      if (progress < 1) {
+        frame = requestAnimationFrame(scrollToSection);
+        return;
+      }
+
+      cancelSectionScroll();
+      heading.focus({ preventScroll: true });
+      if (section.id === 'home' || reducedMotion.matches) return;
+      headingPulse = heading.animate({
+        fontWeight: ['400', '700', '400'],
+        scale: ['1', '1.01', '1'],
+        transformOrigin: ['left center', 'left center'],
+        offset: [0, 1 / 3, 1],
+        easing: 'ease-in-out',
+      }, { duration: 900 });
+    };
+    frame = requestAnimationFrame(scrollToSection);
+  });
 }
 
 const openingBackground = document.getElementById('opening-bg');

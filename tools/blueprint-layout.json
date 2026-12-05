@@ -9,7 +9,7 @@
       "opacity": 0.088
     },
     {
-      "src": "tools/blueprint-sources/cad-plan.png",
+      "src": "tools/blueprint-sources/cad-iso.png",
       "top": "74vh",
       "left": "14%",
       "width": "28vw",
@@ -18,9 +18,9 @@
     },
     {
       "src": "tools/blueprint-sources/talon-architecture.png",
-      "top": "112vh",
-      "left": "68%",
-      "width": "26vw",
+      "top": "114vh",
+      "left": "53%",
+      "width": "22vw",
       "tilt": 0,
       "opacity": 0.069
     },
@@ -47,28 +47,12 @@
       }
     },
     {
-      "src": "tools/blueprint-sources/cad-plan.png",
-      "top": "60vh",
-      "left": "92%",
-      "width": "22vw",
-      "tilt": 4,
-      "opacity": 0.06
-    },
-    {
       "src": "tools/blueprint-sources/landing-plots.png",
       "top": "96vh",
       "left": "4%",
       "width": "24vw",
       "tilt": -1,
       "opacity": 0.06
-    },
-    {
-      "src": "tools/blueprint-sources/talon-architecture.png",
-      "top": "130vh",
-      "left": "44%",
-      "width": "18vw",
-      "tilt": 3,
-      "opacity": 0.05
     },
     {
       "src": "tools/blueprint-sources/cad-profile.png",
@@ -79,9 +63,9 @@
       "opacity": 0.055
     },
     {
-      "src": "tools/blueprint-sources/cad-iso.png",
+      "src": "tools/blueprint-sources/cad-plan.png",
       "top": "92vh",
-      "left": "58%",
+      "left": "78%",
       "width": "20vw",
       "tilt": 2,
       "opacity": 0.06
@@ -107,7 +91,7 @@
       "top": "186vh",
       "left": "74%",
       "width": "26vw",
-      "tilt": -1,
+      "tilt": 0,
       "opacity": 0.07
     },
     {

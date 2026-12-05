@@ -26,7 +26,7 @@
   --viewport-height: 100vh;
 }
 
-/* Keep section geometry stable while mobile browser controls slide in/out. */
+/* Keep hero typography stable while mobile browser controls slide in and out. */
 @supports (height: 100svh) {
   :root {
     --viewport-height: 100svh;
@@ -38,10 +38,10 @@
 .experience-content {
   position: relative;
   background-image: url('/assets/backgrounds/experience-fade-bottom.webp'),
-    url('/assets/backgrounds/experience-blueprint.webp?v=3');
+    url('/assets/backgrounds/experience-blueprint.webp?v=7');
   background-image: url('/assets/backgrounds/experience-fade-bottom.webp'), image-set(
-    url('/assets/backgrounds/experience-blueprint.webp?v=3') 1x,
-    url('/assets/backgrounds/experience-blueprint-5k.webp?v=3') 2x);
+    url('/assets/backgrounds/experience-blueprint.webp?v=7') 1x,
+    url('/assets/backgrounds/experience-blueprint-5k.webp?v=7') 2x);
   background-position: center bottom, center top;
   background-size: 100% clamp(180px, 35vh, 540px), 100% auto;
   background-repeat: no-repeat, repeat-y;
@@ -50,14 +50,14 @@
 @media (min-width: 2561px) {
   .experience-content {
     background-image: url('/assets/backgrounds/experience-fade-bottom.webp'),
-      url('/assets/backgrounds/experience-blueprint-5k.webp?v=3');
+      url('/assets/backgrounds/experience-blueprint-5k.webp?v=7');
   }
 }
 
 @media (max-width: 768px) {
   .experience-content {
     background-image: url('/assets/backgrounds/experience-fade-bottom.webp'),
-      url('/assets/backgrounds/experience-blueprint-mobile.webp');
+      url('/assets/backgrounds/experience-blueprint-mobile.webp?v=7');
   }
 }
 
@@ -256,6 +256,12 @@ button { font: inherit; }
   box-sizing: border-box;
   padding: 4rem max(var(--hero-gutter), env(safe-area-inset-right, 0px))
     calc(var(--viewport-height) * 0.17) max(var(--hero-gutter), env(safe-area-inset-left, 0px));
+}
+
+@media (max-width: 768px) {
+  #home {
+    min-height: 100dvh;
+  }
 }
 
 #opening-bg {
@@ -962,7 +968,7 @@ a:is(:hover, :focus-visible) > .external-link-badge {
     padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
   }
 
-  .opening-bg-layer[data-file="grace_lidar.mp4"] {
+  .opening-bg-layer[data-file="einstein_lidar.mp4"] {
     top: auto;
     bottom: 0;
     height: calc(100% + 2.5rem);
@@ -970,8 +976,8 @@ a:is(:hover, :focus-visible) > .external-link-badge {
 
   .home-text {
     --title-exit-distance: calc(100% + max(var(--hero-gutter), env(safe-area-inset-right, 0px)) + 0.25rem);
-    transform: translateX(calc(var(--hero-title-exit, 0) * var(--title-exit-distance)));
-    clip-path: inset(var(--hero-title-clip, -0.25rem) -0.25rem -0.25rem);
+    transform: var(--hero-title-transform, none);
+    clip-path: var(--hero-title-mask, none);
   }
 
   .home-text.is-fast-scroll-exit {
@@ -984,6 +990,13 @@ a:is(:hover, :focus-visible) > .external-link-badge {
     text-orientation: sideways;
     transform: rotate(180deg);
     white-space: nowrap;
+  }
+
+  @supports (writing-mode: sideways-lr) {
+    .home-text h1 {
+      writing-mode: sideways-lr;
+      transform: none;
+    }
   }
 
   .home-text h1 br {
