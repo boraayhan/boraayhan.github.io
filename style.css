@@ -260,9 +260,8 @@ button { font: inherit; }
 
 @media (max-width: 768px) {
   #home {
-    /* Safari can paint below 100lvh while reserving the top safe area. */
-    --hero-top-inset: env(safe-area-inset-top, 0px);
-    min-height: calc(100lvh + var(--hero-top-inset));
+    --hero-safe-pad: max(env(safe-area-inset-bottom, 0px), 2px);
+    min-height: calc(100lvh + var(--hero-safe-pad));
   }
 }
 
@@ -964,7 +963,7 @@ a:is(:hover, :focus-visible) > .external-link-badge {
   .home-text {
     position: absolute;
     right: max(var(--hero-gutter), env(safe-area-inset-right, 0px));
-    bottom: calc(max(1.5rem, env(safe-area-inset-bottom, 0px)) + 100lvh - 100svh + var(--hero-top-inset));
+    bottom: calc(max(1.5rem, env(safe-area-inset-bottom, 0px)) + 100lvh - 100svh + var(--hero-safe-pad));
     width: 0;
     height: 0;
   }
