@@ -963,6 +963,8 @@ a:is(:hover, :focus-visible) > .external-link-badge {
     position: absolute;
     right: max(var(--hero-gutter), env(safe-area-inset-right, 0px));
     bottom: calc(max(1.5rem, env(safe-area-inset-bottom, 0px)) + 100lvh - 100svh);
+    width: 0;
+    height: 0;
   }
 
   .opening-bg-layer[data-file="einstein_lidar.mp4"] {
@@ -972,18 +974,14 @@ a:is(:hover, :focus-visible) > .external-link-badge {
   }
 
   .home-text h1 {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: max-content;
     font-size: clamp(1.2rem, min(16vw, calc(var(--viewport-height) * 0.096)), 10.8rem);
-    writing-mode: vertical-rl;
-    text-orientation: sideways;
-    transform: rotate(180deg);
+    transform: rotate(-90deg);
+    transform-origin: left bottom;
     white-space: nowrap;
-  }
-
-  @supports (writing-mode: sideways-lr) {
-    .home-text h1 {
-      writing-mode: sideways-lr;
-      transform: none;
-    }
   }
 
   .home-text h1 br {
