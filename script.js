@@ -49,9 +49,9 @@ const profileHeader = experienceSection?.querySelector('.site-header');
 const profilePhoto = profileHeader?.querySelector('.pfp');
 const profileText = profileHeader?.querySelector('.site-header-text');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const desktopNav = window.matchMedia('(width > 600px)');
 
 if (siteNav && experienceSection) {
-  const desktopNav = window.matchMedia('(width > 600px)');
   let profileOpacity = 1;
   let navDarkness = 0;
 
@@ -136,6 +136,7 @@ if (siteNav) {
     const heading = section?.querySelector('h1, .section-title');
     if (!heading) return;
 
+    const shouldFocusHeading = event.detail === 0 || desktopNav.matches;
     cancelSectionScroll?.();
     headingPulse?.cancel();
     if (reducedMotion.matches) return;
@@ -175,7 +176,7 @@ if (siteNav) {
       }
 
       cancelSectionScroll();
-      heading.focus({ preventScroll: true });
+      if (shouldFocusHeading) heading.focus({ preventScroll: true });
       if (section.id === 'home' || reducedMotion.matches) return;
       headingPulse = heading.animate({
         fontWeight: ['400', '700', '400'],
