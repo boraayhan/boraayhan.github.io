@@ -43,6 +43,7 @@ const MOBILE_COVER_VIDEOS = {
 };
 
 const siteNav = document.querySelector('.site-nav');
+const heroTitle = document.querySelector('.home-text');
 const experienceSection = document.querySelector('#experience');
 const profileHeader = experienceSection?.querySelector('.site-header');
 const profilePhoto = profileHeader?.querySelector('.pfp');
@@ -59,9 +60,28 @@ if (siteNav && experienceSection) {
     if (!desktopNav.matches) {
       const experienceTop = experienceSection.getBoundingClientRect().top;
       siteNav.classList.toggle('is-outside-hero', experienceTop <= nav.bottom);
+
+      if (!heroTitle) return;
+      if (window.scrollY <= 0) {
+        heroTitle.style.removeProperty('transform');
+        return;
+      }
+
+      const heading = heroTitle.querySelector('h1').getBoundingClientRect();
+      const clearance = heading.top - nav.bottom - 4;
+      const initialClearance = clearance + window.scrollY;
+      const exitRange = Math.max(1, Math.min(nav.height * 1.5, initialClearance / 2));
+      const exit = reducedMotion.matches
+        ? Number(clearance <= 0)
+        : Math.max(0, Math.min(1, 1 - clearance / exitRange));
+      const gutter = parseFloat(getComputedStyle(heroTitle).right);
+      const exitDistance = heading.width + gutter + 4;
+      if (exit > 0) heroTitle.style.transform = `translateX(${exit * exitDistance}px)`;
+      else heroTitle.style.removeProperty('transform');
       return;
     }
 
+    heroTitle?.style.removeProperty('transform');
     if (!profilePhoto || !profileText) return;
 
     const photo = profilePhoto.getBoundingClientRect();
