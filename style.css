@@ -33,6 +33,13 @@
   }
 }
 
+/* Match the original desktop density while keeping tablet text comfortably sized. */
+@media (width > 768px) {
+  :root {
+    font-size: clamp(80%, calc(180% - 1.667vw), 100%);
+  }
+}
+
 /* Grid, blueprint plates, opacity and fades are baked into these static pixels.
    Regenerate with: python3 tools/render_blueprint_background.py */
 .experience-content {
@@ -201,7 +208,7 @@ button { font: inherit; }
   }
 }
 
-@media (600px < width <= 660px) {
+@media (600px < width <= 768px) {
   .site-nav {
     gap: 0.5rem;
     padding-right: max(1rem, env(safe-area-inset-right, 0px));
@@ -745,7 +752,7 @@ a:is(:hover, :focus-visible) > .external-link-badge {
   border-color: rgba(238, 238, 238, 0.3);
 }
 
-@media (max-width: 840px) {
+@media (max-width: 768px) {
   .project-images { flex-direction: column; }
   .project-image {
     flex: none;
@@ -991,7 +998,7 @@ a:is(:hover, :focus-visible) > .external-link-badge {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 768px) {
   #experience {
     --content-gutter: 1rem;
     --profile-photo-size: clamp(3.5rem, 18vw, 5rem);
