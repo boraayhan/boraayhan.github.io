@@ -9,7 +9,9 @@
     <link rel="canonical" href="https://boraayhan.com/">
     <meta name="theme-color" content="#101418">
     <link rel="icon" type="image/png" href="/assets/icons/favicon.png">
-    <link rel="stylesheet" href="/style.css?v=121">
+    <link rel="preload" as="script" href="/script.js?v=76" fetchpriority="high">
+    <link rel="stylesheet" href="/style.css?v=176">
+    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/Oxanium-Regular.woff2" crossorigin>
     <noscript><style>.hero-poster { display: block; }</style></noscript>
     <link rel="preload" as="font" type="font/otf" href="/assets/fonts/Erbaum-Book.otf" crossorigin>
     <script type="application/ld+json">
@@ -37,12 +39,13 @@
 <body>
     <nav class="site-nav" aria-label="Primary">
         <span class="site-nav-brand">BORA AYHAN</span>
-        <ul>
-            <li class="desktop-nav-item"><a class="nav-link" href="#home">Home</a></li>
+        <ul id="navigation">
+            <li><a class="nav-link" href="#home">Home</a></li>
             <li><a class="nav-link" href="#experience">Experience</a></li>
-            <li class="desktop-nav-item"><a class="nav-link" href="#projects">Projects</a></li>
+            <li><a class="nav-link" href="#projects">Projects</a></li>
+            <li><a class="nav-link" href="#awards">Awards</a></li>
             <li><a class="nav-link" href="#contact">Contact</a></li>
-            <li><a class="nav-link" href="/resume.pdf" target="_blank" rel="noopener noreferrer">Resume (PDF)</a></li>
+            <li><a class="nav-link" href="/Bora_Ayhan-Resume.pdf" target="_blank" rel="noopener noreferrer">Resume (PDF)</a></li>
         </ul>
     </nav>
 
@@ -50,102 +53,288 @@
         <section class="page-section" id="home">
             <div id="opening-bg" aria-hidden="true">
                 <picture class="hero-poster">
-                    <source media="(max-width: 768px)" srcset="/assets/cover_video/hero-poster-mobile.webp">
+                    <source media="(max-width: 768px)" srcset="/assets/cover_video/hero-poster-mobile.webp?v=6">
                     <img src="/assets/cover_video/hero-poster.webp" alt="" width="1280" height="720" loading="lazy">
                 </picture>
                 <video class="opening-bg-layer" muted playsinline preload="none" disablepictureinpicture></video>
                 <video class="opening-bg-layer" muted playsinline preload="none" disablepictureinpicture></video>
             </div>
+            <button id="hero-video-toggle" class="hero-video-toggle" hidden aria-label="Pause video"></button>
+            <script async src="/script.js?v=77" fetchpriority="high"></script>
             <div class="home-text">
-                <h1 tabindex="-1"><span class="big-letter">B</span>ora<br> <span class="big-letter">A</span>yhan</h1>
+                <div class="hero-title">
+                    <h1 tabindex="-1"><span class="big-letter">B</span>ora<br> <span class="big-letter">A</span>yhan</h1>
+                    <p>Mechatronics Engineer</p>
+                </div>
             </div>
         </section>
 
-        <section class="page-section" id="experience" aria-labelledby="experience-title">
-            <div class="section-content">
-                <header class="site-header">
-                    <img src="/assets/icons/headshot-small.webp" data-preview-src="/assets/icons/headshot.png" alt="Bora Ayhan" class="pfp" width="96" height="96" loading="lazy" decoding="async">
-                    <div class="site-header-text">
-                        <h2>Bora Ayhan</h2>
-                        <p class="site-subtitle">Engineer</p>
-                    </div>
-                </header>
-                <div class="experience-content">
+        <div class="blueprint-content">
+            <section class="page-section" id="experience" aria-labelledby="experience-title">
+                <div class="drawings" aria-hidden="true">
+                    <img class="aircraft-iso" loading="lazy" src="/assets/backgrounds/cad-iso.png" alt="">
+                    <img class="aircraft-profile" loading="lazy" src="/assets/backgrounds/cad-profile.svg" alt="">
+                </div>
+                <div class="section-content">
+                    <header class="site-header">
+                        <img src="/assets/icons/headshot-small.webp" data-preview-src="/assets/icons/headshot.png" alt="Bora Ayhan" class="pfp" data-caption="" width="96" height="96" loading="lazy" decoding="async">
+                        <div class="site-header-text">
+                            <h2>Bora Ayhan</h2>
+                            <p class="site-subtitle">Mechatronics Engineer</p>
+                            <a class="resume-download" href="/Bora_Ayhan-Resume.pdf" download>
+                                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3"/>
+                                </svg>
+                                Download Resume
+                            </a>
+                        </div>
+                    </header>
                     <div class="content">
+                        <div class="entry-list" role="group" aria-label="Education">
+                            <div class="entry education">
+                                <a target="_blank" rel="noopener noreferrer" href="https://utexas.edu" class="org-link" aria-label="The University of Texas at Austin"><img src="/assets/icons/logos/ut-austin.svg" alt="The University of Texas at Austin logo" loading="lazy" decoding="async" width="144" height="144" class="org-icon org-icon-light"></a>
+                                <div class="entry-text"><span class="entry-role">B.S. Mechanical Engineering, Minor in Robotics</span><span class="entry-org">The University of Texas at Austin</span></div>
+                                <div class="entry-timing"><span class="entry-date">May 2028</span><span class="entry-meta">Austin, TX</span></div>
+                            </div>
+                        </div>
                         <h2 class="section-title" id="experience-title" tabindex="-1">Experience</h2>
-                        <div id="experience-list"><p class="experience-status" role="status">Loading experience…</p></div>
-                        <noscript><p>View my <a href="/resume.pdf">résumé</a> for experience and education.</p></noscript>
-                        <template>
-                            <button class="experience-toggle" type="button"
-                                aria-expanded="false" aria-controls="experience-list" hidden>See details</button>
-                        </template>
+                        <div id="experience-list" class="entry-list">
+                            <ul class="bullets">
+                                <li class="entry">
+                                    <a target="_blank" rel="noopener noreferrer" href="https://texasaerialrobotics.netlify.app/" class="org-link" aria-label="Texas Aerial Robotics"><span class="org-icon org-icon-scaled"><img src="/assets/icons/logos/texas-aerial-robotics.png" alt="Texas Aerial Robotics logo" loading="lazy" decoding="async" width="144" height="144" class="org-icon-artwork" style="transform: scale(1.2186);"></span></a>
+                                    <div class="entry-text"><span class="entry-role">Guidance Software Lead, Chief Test Pilot</span><span class="entry-org">Texas Aerial Robotics</span></div>
+                                    <div class="entry-timing"><span class="entry-date">Sep. 2026 – present</span><span class="entry-meta">Austin, TX</span></div>
+                                </li>
+                                <li class="entry">
+                                    <a target="_blank" rel="noopener noreferrer" href="https://www.longhornracing.org/" class="org-link" aria-label="Longhorn Racing"><img src="/assets/icons/logos/longhorn-racing-small.webp" alt="Longhorn Racing logo" loading="lazy" decoding="async" width="144" height="144" class="org-icon org-icon-light"></a>
+                                    <div class="entry-text"><span class="entry-role">Simulation/Validation Engineer</span><span class="entry-org">Longhorn Racing</span></div>
+                                    <div class="entry-timing"><span class="entry-date">Sep. 2026 – present</span><span class="entry-meta">Austin, TX</span></div>
+                                </li>
+                                <li class="entry">
+                                    <a target="_blank" rel="noopener noreferrer" href="https://zhantaochen.github.io/gamma-ut-austin/" class="org-link" aria-label="Group for AI in Materials Modeling and Analysis (GAMMA) Lab"><img src="/assets/icons/logos/gamma-lab-small.webp" alt="Group for AI in Materials Modeling and Analysis (GAMMA) Lab logo" loading="lazy" decoding="async" width="144" height="144" class="org-icon org-icon-light"></a>
+                                    <div class="entry-text"><span class="entry-role">Computer Vision Researcher</span><span class="entry-org">Group for AI in Materials Modeling and Analysis (GAMMA) Lab</span></div>
+                                    <div class="entry-timing"><span class="entry-date">Aug. 2026 – present</span><span class="entry-meta">Austin, TX</span></div>
+                                </li>
+                                <li class="entry">
+                                    <a target="_blank" rel="noopener noreferrer" href="https://txguadaloop.org" class="org-link" aria-label="Texas Guadaloop"><img src="/assets/icons/logos/texas-guadaloop-small.webp" alt="Texas Guadaloop logo" loading="lazy" decoding="async" width="144" height="144" class="org-icon org-icon-light"></a>
+                                    <div class="entry-text"><span class="entry-role">Controls Researcher</span><span class="entry-org">Texas Guadaloop</span></div>
+                                    <div class="entry-timing"><span class="entry-date">Sep. 2026 – present</span><span class="entry-meta">Austin, TX</span></div>
+                                </li>
+                                <li class="entry">
+                                    <a target="_blank" rel="noopener noreferrer" href="https://www.lspace.asu.edu/" class="org-link" aria-label="L’SPACE NASA Proposal Writing and Evaluation Experience"><img src="/assets/icons/logos/lspace.svg" alt="L’SPACE NASA Proposal Writing and Evaluation Experience logo" loading="lazy" decoding="async" width="144" height="144" class="org-icon"></a>
+                                    <div class="entry-text"><span class="entry-role">Proposal Writer, Review Panel Chairman</span><span class="entry-org">L’SPACE NASA Proposal Writing and Evaluation Experience</span></div>
+                                    <div class="entry-timing"><span class="entry-date">Sep. 2026 – present</span><span class="entry-meta">Virtual</span></div>
+                                </li>
+                            </ul>
+                            <h3 class="bullets-label">Previously</h3>
+                            <ul class="bullets">
+                                <li class="entry">
+                                    <a target="_blank" rel="noopener noreferrer" href="https://www.ariarobotics.com/" class="org-link" aria-label="Autonomy, Robotics, Intelligent Algorithms (ARIA) Lab"><img src="/assets/icons/logos/aria-lab-small.webp" alt="Autonomy, Robotics, Intelligent Algorithms (ARIA) Lab logo" loading="lazy" decoding="async" width="144" height="144" class="org-icon"></a>
+                                    <div class="entry-text"><span class="entry-role">Software Intern</span><span class="entry-org">Autonomy, Robotics, Intelligent Algorithms (ARIA) Lab</span></div>
+                                    <div class="entry-timing"><span class="entry-date">Jun. 2025 – Aug. 2025</span><span class="entry-meta">Golden, CO</span></div>
+                                </li>
+                                <li class="entry">
+                                    <a target="_blank" rel="noopener noreferrer" href="https://team4293.weebly.com/" class="org-link" aria-label="FIRST Robotics Team 4293"><img src="/assets/icons/logos/first-robotics-small.webp" alt="FIRST Robotics Team 4293 logo" loading="lazy" decoding="async" width="144" height="144" class="org-icon org-icon-light"></a>
+                                    <div class="entry-text"><span class="entry-role">Software Lead</span><span class="entry-org">FIRST Robotics Team 4293</span></div>
+                                    <div class="entry-timing"><span class="entry-date">Dec. 2023 – May 2026</span><span class="entry-meta">Louviers, CO</span></div>
+                                </li>
+                                <li class="entry">
+                                    <a target="_blank" rel="noopener noreferrer" href="https://github.com/ArapahoeRocketryClub/Rocket2/" class="org-link" aria-label="Arapahoe Rocketry Club"><img src="/assets/icons/logos/arapahoe-rocketry-small.webp" alt="Arapahoe Rocketry Club logo" loading="lazy" decoding="async" width="144" height="144" class="org-icon"></a>
+                                    <div class="entry-text"><span class="entry-role">Founder, President</span><span class="entry-org">Arapahoe Rocketry Club</span></div>
+                                    <div class="entry-timing"><span class="entry-date">Apr. 2024 – May 2026</span><span class="entry-meta">Littleton, CO</span></div>
+                                </li>
+                                <li class="entry">
+                                    <a target="_blank" rel="noopener noreferrer" href="https://www.dmns.org/" class="org-link" aria-label="Denver Museum of Nature and Science"><img src="/assets/icons/logos/dmns.svg" alt="Denver Museum of Nature and Science logo" loading="lazy" decoding="async" width="144" height="144" class="org-icon"></a>
+                                    <div class="entry-text"><span class="entry-role">Museum Docent</span><span class="entry-org">Denver Museum of Nature and Science</span></div>
+                                    <div class="entry-timing"><span class="entry-date">Mar. 2024 – Aug. 2026</span><span class="entry-meta">Denver, CO</span></div>
+                                </li>
+                                <li class="entry">
+                                    <a target="_blank" rel="noopener noreferrer" href="https://www.cgtsb.org/home" class="org-link" aria-label="Colorado Gifted and Talented Student Board"><img src="/assets/icons/logos/cgtsb.svg" alt="Colorado Gifted and Talented Student Board logo" loading="lazy" decoding="async" width="144" height="144" class="org-icon"></a>
+                                    <div class="entry-text"><span class="entry-role">Lobbying Board Member</span><span class="entry-org">Colorado Gifted and Talented Student Board</span></div>
+                                    <div class="entry-timing"><span class="entry-date">Oct. 2025 – Jun. 2026</span><span class="entry-meta">Denver, CO</span></div>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <section class="page-section" id="projects">
-            <div class="section-content">
-                <div class="content">
-                    <h2 class="section-title" tabindex="-1">Projects</h2>
-                    <ul class="bullets">
-                        <li class="entry project-entry">
-                            <div class="entry-text">
-                                <span class="entry-role">TALON Flight <span class="project-title-end">Computer
-                                        <a class="project-title-link" href="https://github.com/boraayhan/TALON-Flight-Computer"
-                                            target="_blank" rel="noopener noreferrer" aria-label="View TALON Flight Computer on GitHub">
-                                            <span class="external-link-badge" aria-hidden="true"></span>
-                                        </a>
-                                    </span>
-                                </span>
-                                <span class="entry-org">C++ flight software with autopilot, for Class 1
-                                    UAVs</span>
-                            </div>
-                            <div class="project-images">
-                                <img class="project-image project-diagram" style="--ar: 0.7920"
-                                    src="/assets/project_images/TALON_System_Architecture.svg"
-                                    alt="TALON system architecture"
-                                    loading="lazy" width="929" height="1173" decoding="async">
-                                <img class="project-image project-image-cropped" style="--ar: 2.9908"
-                                    src="/assets/project_images/LongRangeUAVPhoto.webp" data-preview-src="/assets/project_images/LongRangeUAVPhoto.png" alt="Long-range UAV"
-                                    loading="lazy" width="1600" height="892" decoding="async">
-                            </div>
-                        </li>
-                        <li class="entry project-entry" hidden>
-                            <div class="entry-text">
-                                <span class="entry-role">Vector Mk2 <span class="project-title-end">Rocket <a class="project-title-link" href="https://github.com/ArapahoeRocketryClub/Rocket2/" target="_blank" rel="noopener noreferrer" aria-label="View Vector Mk2 Rocket on GitHub">↗</a></span></span>
-                                <span class="entry-org">Sensor-based    </span>
-                            </div>
-                            <div class="project-images">
-                                <img class="project-image" style="--ar: 4.4138"
-                                    src="/assets/project-banners/vector2-banner.png" alt="Vector 2 airframe"
-                                    loading="lazy" width="1920" height="435" decoding="async">
-                                <img class="project-image" style="--ar: 4.4138"
-                                    src="/assets/project-banners/consolidate-banner.png"
-                                    alt="Consolidate telemetry tooling" loading="lazy" width="1920" height="435" decoding="async">
-                                <img class="project-image" style="--ar: 1.5"
-                                    src="/assets/project-banners/aria-banner.jpeg" alt="ARIA rover"
-                                    loading="lazy" width="6000" height="4000" decoding="async">
-                            </div>
-                        </li>
-                    </ul>
+            <section class="page-section" id="projects">
+                <div class="drawings" aria-hidden="true">
+                    <svg width="0" height="0" aria-hidden="true">
+                        <filter id="blueprint-ink" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+                            <feColorMatrix values="0 0 0 0 .93
+                                                   0 0 0 0 .93
+                                                   0 0 0 0 .93
+                                                   -.213 -.715 -.072 1 0"/>
+                        </filter>
+                    </svg>
+                    <img class="flight-architecture" loading="lazy" src="/assets/projects/talon/system-architecture.png" alt="">
                 </div>
-            </div>
-        </section>
+                <div class="section-content">
+                    <div class="content">
+                        <h2 class="section-title" tabindex="-1">Projects</h2>
+                        <ul class="bullets">
+                            <li class="entry project-entry">
+                                <div class="entry-text">
+                                    <a class="entry-role" href="https://github.com/boraayhan/TALON-Flight-Computer"
+                                        target="_blank" rel="noopener noreferrer">TALON Flight Computer</a>
+                                    <span class="entry-org">C++ flight software with autopilot, for Class 1
+                                        UAVs</span>
+                                </div>
+                                <div class="project-images">
+                                    <img class="project-image project-diagram" data-caption="" style="--ar: 0.8826"
+                                        src="/assets/projects/talon/system-architecture.png"
+                                        alt="TALON system architecture"
+                                        loading="lazy" width="797" height="903" decoding="async">
+                                    <img class="project-image project-image-cropped" data-caption="" style="--ar: 2.9908"
+                                        src="/assets/projects/talon/uav.webp" data-preview-src="/assets/projects/talon/uav.png" alt="Long-range UAV"
+                                        loading="lazy" width="1600" height="892" decoding="async">
+                                </div>
+                            </li>
+                            <li class="entry project-entry">
+                                <div class="entry-text">
+                                    <span class="entry-role">Embedded controller for an experimental vacuum chamber</span>
+                                    <span class="entry-org">Built for Texas Guadaloop Research</span>
+                                </div>
+                                <div class="project-images">
+                                    <a class="project-image paper-preview" style="--ar: 2.3333"
+                                        href="/assets/projects/guadaloop/pressure-control.pdf"
+                                        aria-haspopup="dialog">
+                                        <img src="/assets/projects/guadaloop/article.png"
+                                            alt=""
+                                            width="1330" height="570" loading="lazy" decoding="async">
+                                        <span><b>Click</b><b>Tap</b> to read full PDF</span>
+                                    </a>
+                                    <img class="project-image project-diagram" data-caption="" style="--ar: 0.7730"
+                                        src="/assets/projects/guadaloop/controller.png"
+                                        alt="Solenoid controller architecture"
+                                        width="1583" height="2048" loading="lazy" decoding="async">
+                                </div>
+                            </li>
+                            <li class="entry project-entry">
+                                <div class="entry-text">
+                                    <a class="entry-role" href="https://github.com/boraayhan/openflow"
+                                        target="_blank" rel="noopener noreferrer">OpenFlow</a>
+                                    <span class="entry-org">A quick 2-hour project to turn a toaster into a reflow soldering oven</span>
+                                </div>
+                                <div class="project-images">
+                                    <img class="project-image" data-caption="" style="--ar: 1.3333"
+                                        src="/assets/projects/openflow/oven.webp" data-preview-src="/assets/projects/openflow/oven.png"
+                                        alt="OpenFlow oven" width="1600" height="1200" loading="lazy" decoding="async">
+                                    <img class="project-image" data-caption="" style="--ar: 1.9672"
+                                        src="/assets/projects/openflow/lcd.png" alt="OpenFlow LCD interface"
+                                        width="960" height="488" loading="lazy" decoding="async">
+                                </div>
+                            </li>
+                            <li class="entry project-entry">
+                                <div class="entry-text">
+                                    <span class="entry-role">Fine-tuned segmentation model for nanoparticle characterization</span>
+                                    <span class="entry-org"></span>
+                                </div>
+                                <div class="project-images">
+                                    <a class="project-image paper-preview" style="--ar: 2.66"
+                                        href="/assets/projects/gamma/microstructure-characterization.pdf"
+                                        aria-label="Read the GAMMA microstructure characterization report (PDF)"
+                                        aria-haspopup="dialog">
+                                        <img src="/assets/projects/gamma/article.png"
+                                            alt=""
+                                            width="1330" height="500" loading="lazy" decoding="async">
+                                        <span><b>Click</b><b>Tap</b> to read full PDF</span>
+                                    </a>
+                                    <img class="project-image project-diagram" data-caption="" style="--ar: 1.6744; object-fit: contain; background: white"
+                                        src="/assets/projects/gamma/comparison.png"
+                                        alt="Manual particle annotations and SAM3 predictions on the same SEM image"
+                                        width="720" height="430" loading="lazy" decoding="async">
+                                </div>
+                            </li>
+                            <li class="entry project-entry" hidden>
+                                <div class="entry-text">
+                                    <a class="entry-role" href="https://github.com/ArapahoeRocketryClub/Rocket2/"
+                                        target="_blank" rel="noopener noreferrer">Vector Mk2 Rocket</a>
+                                    <span class="entry-org">Sensor-based    </span>
+                                </div>
+                                <div class="project-images">
+                                    <img class="project-image" data-caption="" style="--ar: 4.4138"
+                                        src="/assets/projects/banners/vector2-banner.png" alt="Vector 2 airframe"
+                                        loading="lazy" width="1920" height="435" decoding="async">
+                                    <img class="project-image" data-caption="" style="--ar: 4.4138"
+                                        src="/assets/projects/banners/consolidate-banner.png"
+                                        alt="Consolidate telemetry tooling" loading="lazy" width="1920" height="435" decoding="async">
+                                    <img class="project-image" data-caption="" style="--ar: 1.5"
+                                        src="/assets/projects/banners/aria-banner.jpeg" alt="ARIA rover"
+                                        loading="lazy" width="6000" height="4000" decoding="async">
+                                </div>
+                            </li>
+                            <li class="entry project-entry">
+                                <div class="entry-text">
+                                    <span class="entry-role">Many more projects to come, currently being compiled for this website :)</span>
+                                    <span class="entry-org">These above projects are picked because I had enough material ready to create an entry for them. As of Dec '26 I'm still working to properly import my projects in rocketry, UAVs, and guidance software</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section class="page-section" id="awards" aria-labelledby="awards-title">
+                <div class="drawings" aria-hidden="true">
+                    <img class="aircraft-plan" loading="lazy" src="/assets/backgrounds/cad-plan.svg" alt="">
+                </div>
+                <div class="content">
+                    <h2 class="section-title" id="awards-title" tabindex="-1">Awards</h2>
+                    <div id="awards-list" class="entry-list">
+                        <ul class="bullets entries-without-logos">
+                            <li class="entry">
+                                <div class="entry-text"><span class="entry-role">National Merit Scholarship</span><span class="entry-org">Finalist and Scholar</span></div>
+                                <div class="entry-timing"><span class="entry-date">2026</span><a target="_blank" rel="noopener noreferrer" href="https://www.nationalmerit.org/" class="entry-source-link" aria-label="Source for National Merit Scholarship">Source</a></div>
+                            </li>
+                            <li class="entry">
+                                <div class="entry-text"><span class="entry-role">Boettcher Scholarship</span><span class="entry-org">Semifinalist</span></div>
+                                <div class="entry-timing"><span class="entry-date">2026</span><a target="_blank" rel="noopener noreferrer" href="https://boettcherfoundation.org/" class="entry-source-link" aria-label="Source for Boettcher Scholarship">Source</a></div>
+                            </li>
+                            <li class="entry">
+                                <div class="entry-text"><span class="entry-role">Presidential Scholarship Nominee</span><span class="entry-org">U.S. Department of Education</span></div>
+                                <div class="entry-timing"><span class="entry-date">2026</span><a target="_blank" rel="noopener noreferrer" href="https://www.ed.gov/media/document/2026-presidential-scholars-program-candidates-may-12-2026-113210.pdf" class="entry-source-link" aria-label="Source PDF for Presidential Scholarship Nominee">Source PDF</a></div>
+                            </li>
+                            <li class="entry">
+                                <div class="entry-text"><span class="entry-role">School of Mines Programming Competition</span><span class="entry-org">Second Place (Python)</span></div>
+                                <div class="entry-timing"><span class="entry-date">2024</span><a target="_blank" rel="noopener noreferrer" href="https://mineshspc.com/" class="entry-source-link" aria-label="Source for School of Mines Programming Competition">Source</a></div>
+                            </li>
+                            <li class="entry">
+                                <div class="entry-text"><span class="entry-role">Lockheed Martin “CodeQuest” Programming Competition</span><span class="entry-org">Third Place (Python)</span></div>
+                                <div class="entry-timing"><span class="entry-date">2023</span><a target="_blank" rel="noopener noreferrer" href="https://www.lockheedmartin.com/en-us/who-we-are/communities/codequest.html" class="entry-source-link" aria-label="Source for Lockheed Martin “CodeQuest” Programming Competition">Source</a></div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
 
         <section id="contact" aria-labelledby="contact-title">
             <div class="content">
                 <h2 class="section-title" id="contact-title" tabindex="-1">Contact</h2>
                 <ul class="bullets contact-links">
-                    <li><a href="mailto:NoCosecantOfTheta@gmail.com">Email</a></li>
-                    <li><a href="https://www.linkedin.com/in/bora-ayhan" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-                    <li><a href="https://github.com/boraayhan" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+                    <li>
+                        <a class="contact-email" role="link" tabindex="0">
+                            <img src="/assets/icons/mail.png" width="24" height="24" alt="">
+                            <div><span>Message</span><span>Bora</span><span hidden> </span><span>@</span><span hidden> </span><span>gmail</span><span>.</span><span>com</span></div>
+                        </a>
+                    </li>
+                    <li class="contact-wordmarks">
+                        <a href="https://www.linkedin.com/in/bora-ayhan" target="_blank" rel="noopener noreferrer">
+                            <img src="/assets/icons/linkedin-wordmark.svg" alt="LinkedIn" width="82" height="24">
+                        </a>
+                        <a href="https://github.com/boraayhan" target="_blank" rel="noopener noreferrer">
+                            <img src="/assets/icons/github-wordmark.svg" alt="GitHub" width="96" height="24">
+                        </a>
+                    </li>
+                    <li><a href="/Bora_Ayhan-Resume.pdf" download="Bora_Ayhan-Resume.pdf">Download Resume</a></li>
                 </ul>
             </div>
         </section>
     </main>
 
-    <script src="/script.js?v=56" defer></script>
 </body>
 
 </html>

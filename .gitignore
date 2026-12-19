@@ -1,1 +1,10 @@
 data/state.json
+
+# Local development files
+__pycache__/
+/tools/viewport-probe.html
+
+# Original footage and unused source figure
+/assets/cover_video/*.[mM][oO][vV]
+/assets/cover_video/*.[mM][pP]4
+/assets/projects/gamma/segmentation.png

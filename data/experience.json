@@ -21,8 +21,9 @@
           "title": "Guidance Software Lead, Chief Test Pilot",
           "org": "Texas Aerial Robotics",
           "href": "https://texasaerialrobotics.netlify.app/",
-          "logo": "/assets/icons/logos/texas-aerial-robotics-small.webp",
-          "logoLight": false,
+          "logo": "/assets/icons/logos/texas-aerial-robotics.png",
+          "logoScale": 0.8479,
+          "logoContentWidth": 0.6958,
           "date": "Sep. 2026 – present",
           "location": "Austin, TX",
           "skills": [

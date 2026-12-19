@@ -1,4 +1,4 @@
-"""Validate local links, asset references, and the background's build inputs."""
+"""Validate local links and asset references."""
 
 import ast
 import json
@@ -89,14 +89,21 @@ def main():
 
     script = ROOT / "script.js"
     text = script.read_text(encoding="utf-8")
-    if re.search(r"addEventListener\(\s*['\"](?:scroll|wheel|touchmove)['\"]", text):
+    # Passive scroll notifications cannot cancel scrolling. Only the PDF
+    # reader needs a non-passive touch handler for two-finger gestures.
+    if re.search(r"(?<!reader\.)addEventListener\(\s*['\"](?:wheel|touchmove)['\"]", text):
         errors.append("script.js: page scrolling must remain native")
+    for value in re.findall(r"['\"](/assets/[^'\"]+\.mjs)['\"]", text):
+        check_reference(value, script)
+    check_reference("/assets/vendor/pdfjs/LICENSE", script)
+    check_reference("/assets/fonts/Oxanium-LICENSE.txt", ROOT / "style.css")
     for filename in re.findall(r"\['([^']+\.(?:mov|mp4))',", text, re.IGNORECASE):
-        check_reference("/assets/cover_video/" + filename, script)
+        # Local originals are optional. Only the playback variants are published.
+        referenced_assets.add(ROOT / "assets" / "cover_video" / filename)
         stem = Path(filename).stem.lower()
         for suffix in ("", "-mobile"):
             check_reference(f"/assets/cover_video/optimized/{stem}{suffix}.mp4", script)
-    for value in re.findall(r"'(/assets/cover_video/mobile_cover_video/[^']+\.mp4)'", text):
+    for value in re.findall(r"'(/assets/cover_video/mobile_cover_video/[^']+\.mp4)(?:\?[^']*)?'", text):
         check_reference(value, script)
 
     # Retained full-size logos are the reproducible optimizer's build inputs.
@@ -107,14 +114,9 @@ def main():
             for target in node.targets
         ):
             for filename in ast.literal_eval(node.value):
-                check_reference("/assets/icons/logos/" + filename, optimizer)
+                check_reference("/assets/icons/logos/sources/" + filename, optimizer)
 
-    layout = ROOT / "tools" / "blueprint-layout.json"
-    for plate in json.loads(layout.read_text(encoding="utf-8"))["plates"]:
-        source = ROOT / plate["src"]
-        if not source.is_file():
-            errors.append(f"{layout.name}: missing build input {plate['src']}")
-
+    referenced_assets.add(ROOT / "assets/projects/gamma/segmentation.png")
     for path in (ROOT / "assets").rglob("*"):
         if not path.is_file() or path.suffix in {".md", ".txt"}:
             continue
@@ -125,7 +127,7 @@ def main():
 
     if errors:
         raise SystemExit("\n".join(errors))
-    print("Local links, anchors, runtime assets, SVG XML, and background inputs verified.")
+    print("Local links, anchors, runtime assets, and SVG XML verified.")
 
 
 if __name__ == "__main__":

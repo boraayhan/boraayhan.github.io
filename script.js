@@ -37,158 +37,16 @@ const orderCoverVideos = (videos, random = Math.random) => {
 };
 
 const COVER_VIDEO_DIR = '/assets/cover_video/';
+const DESKTOP_ONLY = new Set(['flight_controls_demo.mov', 'ARIA_goofing_off.MOV', 'uav_cad.mp4']);
 const MOBILE_COVER_VIDEOS = {
-  'tar_drone_flight.mov': '/assets/cover_video/mobile_cover_video/tar_drone_flight.mp4',
-  'shooting_targeting_algorithm.MOV': '/assets/cover_video/mobile_cover_video/shooting_targeting_algorithm.mp4',
+  'tar_drone_flight.mov': '/assets/cover_video/mobile_cover_video/tar_drone_flight.mp4?v=6',
+  'shooting_targeting_algorithm.MOV': '/assets/cover_video/mobile_cover_video/shooting_targeting_algorithm.mp4?v=4',
+  'einstein_lidar.mp4': '/assets/cover_video/mobile_cover_video/einstein_lidar.mp4',
 };
 
-const siteNav = document.querySelector('.site-nav');
-const heroTitle = document.querySelector('.home-text');
-const experienceSection = document.querySelector('#experience');
-const profileHeader = experienceSection?.querySelector('.site-header');
-const profilePhoto = profileHeader?.querySelector('.pfp');
-const profileText = profileHeader?.querySelector('.site-header-text');
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const desktopNav = window.matchMedia('(width > 600px)');
-
-if (siteNav && experienceSection) {
-  let profileOpacity = 1;
-  let navDarkness = 0;
-
-  const updateNavVisibility = () => {
-    const nav = siteNav.getBoundingClientRect();
-    if (!desktopNav.matches) {
-      const experienceTop = experienceSection.getBoundingClientRect().top;
-      siteNav.classList.toggle('is-outside-hero', experienceTop <= nav.bottom);
-
-      if (!heroTitle) return;
-      if (window.scrollY <= 0) {
-        heroTitle.style.removeProperty('transform');
-        return;
-      }
-
-      const heading = heroTitle.querySelector('h1').getBoundingClientRect();
-      const clearance = heading.top - nav.bottom - 4;
-      const initialClearance = clearance + window.scrollY;
-      const exitRange = Math.max(1, Math.min(nav.height * 1.5, initialClearance / 2));
-      const exit = reducedMotion.matches
-        ? Number(clearance <= 0)
-        : Math.max(0, Math.min(1, 1 - clearance / exitRange));
-      const gutter = parseFloat(getComputedStyle(heroTitle).right);
-      const exitDistance = heading.width + gutter + 4;
-      if (exit > 0) heroTitle.style.transform = `translateX(${exit * exitDistance}px)`;
-      else heroTitle.style.removeProperty('transform');
-      return;
-    }
-
-    heroTitle?.style.removeProperty('transform');
-    if (!profilePhoto || !profileText) return;
-
-    const photo = profilePhoto.getBoundingClientRect();
-    const text = profileText.getBoundingClientRect();
-    const profileTop = Math.min(photo.top, text.top);
-    const profileBottom = Math.max(photo.bottom, text.bottom);
-    const profileOffset = profileBottom - nav.bottom;
-    siteNav.classList.toggle('has-passed-profile', profileOffset <= 0);
-
-    const opacity = Math.max(0, Math.min(1, profileOffset / (profileBottom - profileTop)));
-    if (opacity !== profileOpacity) {
-      profileOpacity = opacity;
-      profileHeader.style.setProperty('--profile-opacity', opacity);
-    }
-
-    const darkness = 100 * Math.max(0, Math.min(1, -profileOffset / nav.height));
-    if (darkness !== navDarkness) {
-      navDarkness = darkness;
-      siteNav.style.setProperty('--nav-background-darkness', `${darkness}%`);
-    }
-  };
-
-  window.addEventListener('scroll', updateNavVisibility, { passive: true });
-  window.addEventListener('resize', updateNavVisibility);
-  updateNavVisibility();
-}
-
-if (siteNav) {
-  const sectionLinks = siteNav.querySelectorAll('.nav-link[href^="#"]');
-  let headingPulse;
-  let cancelSectionScroll;
-
-  const updateCurrentSection = () => {
-    for (const link of sectionLinks) {
-      if (link.hash === window.location.hash) {
-        link.setAttribute('aria-current', 'location');
-      } else {
-        link.removeAttribute('aria-current');
-      }
-    }
-  };
-
-  window.addEventListener('hashchange', updateCurrentSection);
-  updateCurrentSection();
-
-  siteNav.addEventListener('click', (event) => {
-    const link = event.target.closest('.nav-link[href^="#"]');
-    if (!link || event.defaultPrevented || event.button !== 0 ||
-        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-
-    const section = document.getElementById(link.hash.slice(1));
-    const heading = section?.querySelector('h1, .section-title');
-    if (!heading) return;
-
-    const shouldFocusHeading = event.detail === 0 || desktopNav.matches;
-    cancelSectionScroll?.();
-    headingPulse?.cancel();
-    if (reducedMotion.matches) return;
-
-    event.preventDefault();
-    if (location.hash !== link.hash) {
-      history.pushState(null, '', link.hash);
-      updateCurrentSection();
-    }
-
-    const scrollRoot = document.scrollingElement;
-    const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
-    const startY = window.scrollY;
-    const startTime = performance.now();
-    const interruption = new AbortController();
-    let frame;
-    cancelSectionScroll = () => {
-      cancelAnimationFrame(frame);
-      interruption.abort();
-      cancelSectionScroll = undefined;
-    };
-    for (const type of ['pointerdown', 'wheel', 'keydown', 'popstate', 'hashchange']) {
-      window.addEventListener(type, cancelSectionScroll, { passive: true, signal: interruption.signal });
-    }
-
-    const scrollToSection = (now) => {
-      const sectionY = window.scrollY + section.getBoundingClientRect().top - margin;
-      const maxY = scrollRoot.scrollHeight - scrollRoot.clientHeight;
-      const destinationY = Math.max(0, Math.min(sectionY, maxY));
-      const progress = reducedMotion.matches || Math.abs(destinationY - startY) < 1
-        ? 1 : Math.max(0, Math.min(1, (now - startTime) / 400));
-      const eased = 1 - (1 - progress) ** 3;
-      window.scrollTo({ top: startY + (destinationY - startY) * eased, behavior: 'instant' });
-      if (progress < 1) {
-        frame = requestAnimationFrame(scrollToSection);
-        return;
-      }
-
-      cancelSectionScroll();
-      if (shouldFocusHeading) heading.focus({ preventScroll: true });
-      if (section.id === 'home' || reducedMotion.matches) return;
-      headingPulse = heading.animate({
-        fontWeight: ['400', '700', '400'],
-        scale: ['1', '1.01', '1'],
-        transformOrigin: ['left center', 'left center'],
-        offset: [0, 1 / 3, 1],
-        easing: 'ease-in-out',
-      }, { duration: 900 });
-    };
-    frame = requestAnimationFrame(scrollToSection);
-  });
-}
+const portraitPlaylist = COVER_VIDEOS
+  .filter(([file]) => !DESKTOP_ONLY.has(file))
+  .map(([file, rate, position, mobilePosition]) => [file, rate, mobilePosition ?? position]);
 
 const openingBackground = document.getElementById('opening-bg');
 const layers = Array.from(openingBackground?.querySelectorAll('.opening-bg-layer') || []);
@@ -196,10 +54,9 @@ const layers = Array.from(openingBackground?.querySelectorAll('.opening-bg-layer
 if (layers.length === 2 && COVER_VIDEOS.length > 0) {
   const toggle = document.getElementById('hero-video-toggle');
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const mobileVideo = window.matchMedia('(max-width: 768px)').matches;
-  const playlist = mobileVideo
-    ? COVER_VIDEOS.map(([file, rate, position, mobilePosition]) => [file, rate, mobilePosition ?? position])
-    : COVER_VIDEOS;
+  const portrait = window.matchMedia('(max-width: 768px) and (orientation: portrait)');
+  let mobileVideo = portrait.matches;
+  let playlist = mobileVideo ? portraitPlaylist : COVER_VIDEOS;
   const connection = navigator.connection;
   const failedFiles = new Set();
   let index = 0;
@@ -214,7 +71,7 @@ if (layers.length === 2 && COVER_VIDEOS.length > 0) {
     }
     return orders.get(cycle)[i % playlist.length];
   };
-  let heroVisible = false;
+  let heroVisible = !location.hash || location.hash === '#home';
   let userPaused = false;
   let controlAvailable = false;
   let displayed = null;
@@ -231,9 +88,8 @@ if (layers.length === 2 && COVER_VIDEOS.length > 0) {
     openingBackground.classList.toggle('show-poster', staticRequested || (userPaused && !displayed));
     if (!toggle) return;
     toggle.hidden = !controlAvailable || staticRequested;
-    const label = userPaused ? 'Play background video' : 'Pause background video';
-    toggle.textContent = label;
-    toggle.setAttribute('aria-label', label);
+    toggle.classList.toggle('paused', userPaused);
+    toggle.setAttribute('aria-label', userPaused ? 'Play video' : 'Pause video');
   };
 
   const findPlayable = (start) => {
@@ -249,6 +105,7 @@ if (layers.length === 2 && COVER_VIDEOS.length > 0) {
     const [file, rate] = clip(i);
     const stem = file.replace(/\.[^.]+$/, '').toLowerCase();
     const mobileOverride = useMobileOverride ? MOBILE_COVER_VIDEOS[file] : null;
+    video.dataset.mobile = String(mobileVideo);
     video.dataset.file = file;
     video.dataset.rate = rate;
     video.dataset.playlistIndex = i;
@@ -256,12 +113,12 @@ if (layers.length === 2 && COVER_VIDEOS.length > 0) {
     video.preload = 'auto';
     video.src = mobileOverride || `${COVER_VIDEO_DIR}optimized/${stem}${mobileVideo ? '-mobile' : ''}.mp4`;
     video.playbackRate = rate;
-    video.load();
   };
 
   const prepareNext = (start = index + 1) => {
     const video = displayed ? otherLayer(displayed) : layers[0];
     if (video.getAttribute('src') &&
+        video.dataset.mobile === String(mobileVideo) &&
         Number(video.dataset.playlistIndex) >= start &&
         !failedFiles.has(video.dataset.file)) return video;
     const nextIndex = findPlayable(start);
@@ -298,6 +155,11 @@ if (layers.length === 2 && COVER_VIDEOS.length > 0) {
       pending = prepareNext(0);
       if (!pending) return;
     }
+    // Keep the old frame until the alternate crop can play.
+    if (displayed && displayed.dataset.mobile !== String(mobileVideo) && !pending) {
+      pending = otherLayer(displayed);
+      prime(pending, index);
+    }
     const target = pending || displayed;
     layers.forEach((video) => {
       if (video !== target) video.pause();
@@ -323,6 +185,13 @@ if (layers.length === 2 && COVER_VIDEOS.length > 0) {
     video.classList.remove('is-active');
     video.addEventListener('loadedmetadata', () => {
       video.playbackRate = Number(video.dataset.rate);
+      if (displayed && video !== displayed && video.dataset.file === displayed.dataset.file &&
+          video.dataset.mobile !== displayed.dataset.mobile) {
+        // The portrait FRC clip starts later but ends on the same frame.
+        const offset = video.dataset.file === 'shooting_targeting_algorithm.MOV'
+          ? video.duration - displayed.duration : 0;
+        video.currentTime = Math.max(0, displayed.currentTime + offset);
+      }
     });
     video.addEventListener('playing', () => {
       if (video !== (pending || displayed) || !shouldPlay()) {
@@ -375,7 +244,23 @@ if (layers.length === 2 && COVER_VIDEOS.length > 0) {
     if (!userPaused && !displayed && !pending) failedFiles.clear();
     syncPlayback();
   });
+  portrait.addEventListener('change', () => {
+    mobileVideo = portrait.matches;
+    playlist = mobileVideo ? portraitPlaylist : COVER_VIDEOS;
+    failedFiles.clear();
+    // Match by filename across differently sized playlists, or start at the drone.
+    const currentFile = (pending || displayed)?.dataset.file;
+    orders.clear();
+    const order = orderCoverVideos(playlist);
+    orders.set(0, order);
+    index = Math.max(0, order.findIndex(([file]) => file === currentFile));
+    if (pending) prime(pending, index);
+    else if (displayed) displayed.dataset.playlistIndex = index;
+    syncPlayback();
+  });
+  syncPlayback();
   new IntersectionObserver(([entry]) => {
+    if (heroVisible === entry.isIntersecting) return;
     heroVisible = entry.isIntersecting;
     syncPlayback();
   }).observe(document.getElementById('home'));
@@ -385,427 +270,496 @@ if (layers.length === 2 && COVER_VIDEOS.length > 0) {
   updateVideoUI();
 }
 
-const EXPERIENCE_DATA = '/data/experience.json?v=5';
+// The script can run as soon as the hero is parsed, before the rest of the page.
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', setupPage, { once: true });
+} else {
+  setupPage();
+}
 
-const experienceMount = document.getElementById('experience-list');
-const experienceToggle = document.querySelector('.experience-toggle');
-if (experienceMount) experienceMount.setAttribute('aria-busy', 'true');
-
-const buildOrgIcon = (entry) => {
-  const logo = document.createElement('img');
-  logo.src = entry.logo;
-  logo.alt = (entry.org || entry.title) + ' logo';
-  logo.loading = 'lazy';
-  logo.decoding = 'async';
-  logo.width = 144;
-  logo.height = 144;
-  if (entry.logoContentWidth != null) {
-    const tile = document.createElement('span');
-    tile.className = 'org-icon org-icon-scaled';
-    logo.className = 'org-icon-artwork';
-    logo.style.transform = `scale(${entry.logoScale / entry.logoContentWidth})`;
-    tile.appendChild(logo);
-    return tile;
-  }
-  logo.className = entry.logoLight ? 'org-icon org-icon-light' : 'org-icon';
-  return logo;
-};
-
-const buildEntry = (entry, showLogo) => {
-  const li = document.createElement('li');
-  li.className = 'entry';
-  if (entry.fullOnly) {
-    li.dataset.fullOnly = '';
-    li.hidden = !experienceExpanded;
-  }
-  if (entry.education) li.classList.add('education');
-
-  const link = showLogo || entry.href ? document.createElement('a') : null;
-  if (link && entry.href) {
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.href = entry.href;
-  }
-  if (showLogo) {
-    link.className = 'org-link';
-    link.setAttribute('aria-label', entry.org || entry.title);
-    link.appendChild(buildOrgIcon(entry));
-    li.appendChild(link);
+function setupPage() {
+  const email = document.querySelector('.contact-email');
+  if (email) {
+    // Keep the address split in the DOM, even after activation.
+    email.addEventListener('click', () => {
+      window.location.href = 'mailto:' + email.querySelector('div').innerText;
+    });
+    email.addEventListener('keydown', event => {
+      if (event.key === 'Enter') email.click();
+    });
   }
 
-  const text = document.createElement('div');
-  text.className = 'entry-text';
-  const title = document.createElement('span');
-  title.className = 'entry-role';
-  title.textContent = entry.title || '';
-  text.appendChild(title);
+  const siteNav = document.querySelector('.site-nav');
 
-  if (entry.org) {
-    const org = document.createElement('span');
-    org.className = 'entry-org';
-    org.textContent = entry.org;
-    text.appendChild(org);
+  const experienceSection = document.querySelector('#experience');
+  const profileHeader = experienceSection?.querySelector('.site-header');
+  const profilePhoto = profileHeader?.querySelector('.pfp');
+  const profileText = profileHeader?.querySelector('.site-header-text');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (siteNav && experienceSection) {
+    let selectedDestination;
+    let profileOpacity = 1;
+    let navDarkness = 0;
+
+    const destinations = Array.from(siteNav.querySelectorAll('a[href^="#"]'), link => ({
+      link, section: document.getElementById(link.hash.slice(1))
+    }));
+    let currentLink;
+    const updateNavVisibility = () => {
+      const nav = siteNav.getBoundingClientRect();
+      if (!nav.height) return;
+      const remaining = document.documentElement.scrollHeight - innerHeight - window.scrollY;
+      const atEnd = remaining <= 1;
+      // Awards and Contact can share the same final scroll position.
+      if (!atEnd) selectedDestination = null;
+      const active = atEnd ? destinations.find(item => item.link === selectedDestination) || destinations.at(-1) :
+        destinations.findLast(({section}) => {
+          const bounds = section.getBoundingClientRect();
+          // Leave Awards a visible interval even when it can't reach the nav.
+          if (section.id === 'awards' && remaining <= Math.min(innerHeight / 3, bounds.height / 2)) return true;
+          return bounds.top <= nav.bottom + 8;
+        });
+      if (currentLink !== active?.link) {
+        currentLink?.removeAttribute('aria-current');
+        currentLink = active?.link;
+        currentLink?.setAttribute('aria-current', 'location');
+      }
+      if (!profilePhoto || !profileText) return;
+
+      const photo = profilePhoto.getBoundingClientRect();
+      const text = profileText.getBoundingClientRect();
+      const profileTop = Math.min(photo.top, text.top);
+      const profileBottom = Math.max(photo.bottom, text.bottom);
+      const profileOffset = profileBottom - nav.bottom;
+      siteNav.classList.toggle('has-passed-profile', profileOffset <= 0);
+
+      const opacity = Math.max(0, Math.min(1, profileOffset / (profileBottom - profileTop)));
+      if (opacity !== profileOpacity) {
+        profileOpacity = opacity;
+        profileHeader.style.setProperty('--profile-opacity', opacity);
+      }
+
+      const darkness = 100 * Math.max(0, Math.min(1, -profileOffset / nav.height));
+      if (darkness !== navDarkness) {
+        navDarkness = darkness;
+        siteNav.style.setProperty('--nav-background-darkness', `${darkness}%`);
+      }
+    };
+
+    const selectDestination = link => {
+      selectedDestination = link;
+      updateNavVisibility();
+    };
+    window.addEventListener('scroll', updateNavVisibility, { passive: true });
+    window.addEventListener('resize', updateNavVisibility);
+    updateNavVisibility();
+
+    const sectionLinks = destinations.map(item => item.link);
+    let headingPulse;
+    let cancelSectionScroll;
+
+    const clearFragment = () => {
+      if (sectionLinks.some(link => link.hash === location.hash))
+        history.replaceState(history.state, '', location.pathname + location.search);
+    };
+    // Font swaps can move an initial target after the browser's first scroll.
+    const finishNativeNavigation = () => {
+      const link = sectionLinks.find(item => item.hash === location.hash);
+      if (!link) return;
+      const interruption = new AbortController();
+      const cancel = () => interruption.abort();
+      for (const type of ['pointerdown', 'wheel', 'touchstart', 'keydown', 'hashchange']) {
+        window.addEventListener(type, cancel, { passive: true, signal: interruption.signal });
+      }
+      document.fonts.ready.then(() => requestAnimationFrame(() => {
+        if (location.hash !== link.hash) return cancel();
+        if (!interruption.signal.aborted) {
+          document.getElementById(link.hash.slice(1)).scrollIntoView({ behavior: 'instant' });
+          selectDestination(link);
+        }
+        cancel();
+        clearFragment();
+      }));
+    };
+    window.addEventListener('hashchange', finishNativeNavigation);
+    finishNativeNavigation();
+
+    siteNav.addEventListener('click', (event) => {
+      const link = event.target.closest('.nav-link[href^="#"]');
+      if (!link || event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      const section = document.getElementById(link.hash.slice(1));
+      const heading = section?.querySelector('h1, .section-title');
+      if (!heading) return;
+
+      cancelSectionScroll?.();
+      headingPulse?.cancel();
+      event.preventDefault();
+      history.replaceState(history.state, '', link.hash);
+
+      const scrollRoot = document.scrollingElement;
+      const margin = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const startY = window.scrollY;
+      const startTime = performance.now();
+      const interruption = new AbortController();
+      let frame;
+      cancelSectionScroll = () => {
+        cancelAnimationFrame(frame);
+        interruption.abort();
+        if (location.hash === link.hash) clearFragment();
+        cancelSectionScroll = undefined;
+      };
+      for (const type of ['pointerdown', 'wheel', 'keydown', 'popstate', 'hashchange']) {
+        window.addEventListener(type, cancelSectionScroll, { passive: true, signal: interruption.signal });
+      }
+
+      const scrollToSection = (now) => {
+        const sectionY = window.scrollY + section.getBoundingClientRect().top - margin;
+        const maxY = scrollRoot.scrollHeight - scrollRoot.clientHeight;
+        const destinationY = Math.max(0, Math.min(sectionY, maxY));
+        const progress = reducedMotion.matches || Math.abs(destinationY - startY) < 1
+          ? 1 : Math.max(0, Math.min(1, (now - startTime) / 400));
+        const eased = 1 - (1 - progress) ** 3;
+        window.scrollTo({ top: startY + (destinationY - startY) * eased, behavior: 'instant' });
+        if (progress < 1) {
+          frame = requestAnimationFrame(scrollToSection);
+          return;
+        }
+
+        cancelSectionScroll();
+        selectDestination(link);
+        heading.focus({ preventScroll: true });
+        if (section.id === 'home' || reducedMotion.matches) return;
+        headingPulse = heading.animate({
+          fontWeight: ['400', '700', '400'],
+          scale: ['1', '1.01', '1'],
+          transformOrigin: ['left center', 'left center'],
+          offset: [0, 1 / 3, 1],
+          easing: 'ease-in-out',
+        }, { duration: 900 });
+      };
+      frame = requestAnimationFrame(scrollToSection);
+    });
   }
 
-  li.appendChild(text);
+  setupViewer(reducedMotion);
+}
 
-  const sourceLink = showLogo ? null : link;
-  if (entry.date || entry.location || sourceLink) {
-    const timing = document.createElement('div');
-    timing.className = 'entry-timing';
-    if (entry.date) {
-      const date = document.createElement('span');
-      date.className = 'entry-date';
-      date.textContent = entry.date;
-      timing.appendChild(date);
+function setupViewer(reducedMotion) {
+  const imageViewer = document.createElement('dialog');
+  imageViewer.className = 'image-viewer';
+  imageViewer.setAttribute('aria-label', 'Image preview');
+  imageViewer.innerHTML = `
+    <div class="image-viewer-content">
+      <div class="viewer-bar">
+        <div class="paper-tools" hidden>
+          <a target="_blank" rel="noopener noreferrer">Open full PDF</a>
+          <output></output>
+          <button aria-label="Zoom out" title="Zoom out (-)" data-zoom="-">&minus;</button>
+          <button aria-label="Zoom in" title="Zoom in (+)" data-zoom="+">+</button>
+        </div>
+        <button class="close-viewer" aria-label="Close">&times;</button>
+      </div>
+      <div class="photo-frame"><img alt=""></div>
+      <p id="photo-caption" hidden></p>
+      <div class="photo-error" hidden role="status">Full image unavailable. <button>Retry</button></div>
+      <div class="paper-reader" hidden tabindex="0" aria-label="PDF pages">
+        <div class="paper-pages"></div>
+      </div>
+    </div>`;
+  document.body.appendChild(imageViewer);
+
+  const previewImage = imageViewer.querySelector('img');
+  const caption = imageViewer.querySelector('#photo-caption');
+  imageViewer.querySelector('.close-viewer').addEventListener('click', () => imageViewer.close());
+  imageViewer.addEventListener('click', (event) => {
+    if (event.target === imageViewer) imageViewer.close();
+  });
+  const frame = previewImage.parentElement;
+  const reader = imageViewer.querySelector('.paper-reader');
+  const pages = reader.querySelector('.paper-pages');
+  const paperTools = imageViewer.querySelector('.paper-tools');
+  const counter = paperTools.querySelector('output');
+  const photoError = imageViewer.querySelector('.photo-error');
+  let trigger;
+  function showViewer(element) {
+    trigger = element;
+    trigger.focus({ preventScroll: true });
+    if (!history.state?.preview) history.pushState({ preview: true }, '');
+    imageViewer.showModal();
+  }
+  window.addEventListener('popstate', () => {
+    if (imageViewer.open) imageViewer.close();
+    else if (history.state?.preview && trigger) {
+      trigger.click();
     }
-    if (sourceLink) {
-      sourceLink.className = 'entry-source-link';
-      sourceLink.textContent = 'Link';
-      sourceLink.setAttribute('aria-label', `Link for ${entry.title}`);
-      timing.appendChild(sourceLink);
-    }
-    if (entry.location) {
-      const location = document.createElement('span');
-      location.className = 'entry-meta';
-      location.textContent = entry.location;
-      timing.appendChild(location);
-    }
-    li.appendChild(timing);
+  });
+  function loadPhoto() {
+    photoError.hidden = true;
+    previewImage.hidden = false;
+    previewImage.src = trigger.dataset.previewSrc || trigger.currentSrc || trigger.src;
+  }
+  previewImage.addEventListener('error', () => {
+    if (!imageViewer.open || !reader.hidden) return;
+    photoError.hidden = false;
+    const thumbnail = trigger.currentSrc || trigger.src;
+    if (previewImage.src !== thumbnail) previewImage.src = thumbnail;
+    else previewImage.hidden = true;
+  });
+  photoError.querySelector('button').addEventListener('click', loadPhoto);
+
+  let paperZoom = 1;
+  let pinch;
+
+  function measurePinch([a, b]) {
+    return {
+      x: (a.clientX + b.clientX) / 2,
+      y: (a.clientY + b.clientY) / 2,
+      distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
+    };
   }
 
-  if (!experienceToggle) return li;
+  reader.addEventListener('touchstart', (event) => {
+    pinch = null;
+    if (event.touches.length !== 2 || !pages.firstElementChild) return;
+    event.preventDefault();
+    const { x, y, distance } = measurePinch(event.touches);
+    // Anchor to a single page so the fixed gaps between pages don't shift the text.
+    const page = Array.from(pages.children).find(canvas => canvas.getBoundingClientRect().bottom >= y)
+      || pages.lastElementChild;
+    const rect = page.getBoundingClientRect();
+    pinch = {
+      page, distance: Math.max(1, distance), zoom: paperZoom,
+      x: (x - rect.left) / rect.width,
+      y: (y - rect.top) / rect.height
+    };
+  }, { passive: false });
 
-  const description =
-      Array.isArray(entry.description) ? entry.description : [];
-  const skills = Array.isArray(entry.skills) ? entry.skills : [];
+  reader.addEventListener('touchmove', (event) => {
+    if (!pinch || event.touches.length !== 2) return;
+    event.preventDefault();
+    const { x, y, distance } = measurePinch(event.touches);
+    paperZoom = Math.max(1, Math.min(4, pinch.zoom * distance / pinch.distance));
+    pages.style.setProperty('--paper-zoom', paperZoom);
+    const rect = pinch.page.getBoundingClientRect();
+    reader.scrollBy({
+      left: rect.left + rect.width * pinch.x - x,
+      top: rect.top + rect.height * pinch.y - y,
+      behavior: 'instant'
+    });
+  }, { passive: false });
 
-  if (description.length > 0 || skills.length > 0) {
-    const details = document.createElement('div');
-    details.className = 'entry-details';
-    details.setAttribute('aria-hidden', 'true');
-
-    const inner = document.createElement('div');
-    inner.className = 'entry-details-inner';
-
-    if (description.length > 0) {
-      const list = document.createElement('ul');
-      list.className = 'entry-description';
-      description.forEach((line) => {
-        const item = document.createElement('li');
-        const span = document.createElement('span');
-        span.className = 'typewriter';
-        span.dataset.text = line;
-        // Reserve the final line wrapping so typing never changes page height.
-        const reserved = document.createElement('span');
-        reserved.className = 'typewriter-reserved';
-        reserved.setAttribute('aria-hidden', 'true');
-        reserved.textContent = line;
-        item.append(reserved, span);
-        list.appendChild(item);
-      });
-      inner.appendChild(list);
-    }
-
-    if (skills.length > 0) {
-      const chips = document.createElement('ul');
-      chips.className = 'entry-skills';
-      skills.forEach((skill) => {
-        const chip = document.createElement('li');
-        chip.textContent = skill;
-        chips.appendChild(chip);
-      });
-      inner.appendChild(chips);
-    }
-
-    details.appendChild(inner);
-    li.appendChild(details);
+  for (const type of ['touchend', 'touchcancel']) {
+    reader.addEventListener(type, () => { pinch = null; });
   }
 
-  return li;
-};
+  let pdfTask;
+  imageViewer.addEventListener('close', () => {
+    if (history.state?.preview) history.back();
+    trigger?.focus({ preventScroll: true });
+    photoError.hidden = paperTools.hidden = true;
+    caption.hidden = true;
+    imageViewer.removeAttribute('aria-describedby');
+    pageObserver.disconnect();
+    pageResize.disconnect();
+    pinch = null;
+    paperZoom = 1;
+    pages.style.removeProperty('--paper-zoom');
+    previewImage.removeAttribute('src');
+    previewImage.style.transform = '';
+    reader.hidden = true;
+    frame.hidden = false;
+    pages.replaceChildren();
+    pdfTask?.destroy();
+    pdfTask = null;
+  });
 
-const SLIDE_DURATION = 380;
-const STAGGER = 70;
-const TYPE_SPEED = 9;
-const UNTYPE_SPEED = 4;
+  frame.addEventListener('pointermove', (event) => {
+    if (reducedMotion.matches || event.pointerType !== 'mouse') return;
+    const bounds = frame.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    previewImage.style.transformOrigin = `${x * 100}% ${y * 100}%`;
+    previewImage.style.transform = 'scale(2.5)';
+  });
+  const resetPhotoZoom = () => { previewImage.style.transform = ''; };
+  frame.addEventListener('pointerleave', resetPhotoZoom);
+  reducedMotion.addEventListener('change', resetPhotoZoom);
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const sheets = new WeakMap();
+  function updateCounter() {
+    const middle = reader.getBoundingClientRect().top + reader.clientHeight / 2;
+    const index = Array.from(pages.children).findIndex(sheet => sheet.getBoundingClientRect().bottom >= middle);
+    if (index >= 0) counter.value = (index + 1) + '/' + pages.children.length;
+  }
+  reader.addEventListener('scroll', updateCounter, { passive: true });
 
-const runTokens = new WeakMap();
+  function renderSheet(sheet) {
+    const data = sheets.get(sheet);
+    if (!data.visible || !sheet.isConnected) return;
+    const width = Math.min(2400, Math.ceil(sheet.clientWidth * Math.max(1.5, devicePixelRatio)));
+    if (!width || width === data.width) return;
+    data.width = width;
+    data.render?.cancel();
+    const canvas = document.createElement('canvas');
+    const viewport = data.page.getViewport({ scale: width / data.viewport.width });
+    canvas.width = width;
+    canvas.height = Math.ceil(viewport.height);
+    canvas.setAttribute('aria-hidden', 'true');
+    const render = data.render = data.page.render({ canvasContext: canvas.getContext('2d'), viewport });
+    render.promise.then(() => {
+      if (render !== data.render || !sheet.isConnected) return;
+      sheet.querySelector('canvas')?.remove();
+      sheet.prepend(canvas);
+    }).catch(error => {
+      if (sheet.isConnected && error.name !== 'RenderingCancelledException')
+        sheet.textContent = 'Preview unavailable. Use Open full PDF.';
+    });
+  }
 
-const isCurrent = (details, token) => runTokens.get(details) === token;
+  const pageObserver = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      const data = sheets.get(target);
+      data.visible = isIntersecting;
+      if (isIntersecting) renderSheet(target);
+      else {
+        data.render?.cancel();
+        data.render = null;
+        data.width = 0;
+        target.querySelector('canvas')?.remove();
+      }
+    }
+  }, { root: reader, rootMargin: '100px' });
+  const pageResize = new ResizeObserver(entries => {
+    for (const {target, contentRect} of entries) {
+      const data = sheets.get(target);
+      const layer = target.querySelector('.text-layer');
+      if (layer) layer.style.transform = 'scale(' + contentRect.width / data.viewport.width + ')';
+      clearTimeout(data.timer);
+      data.timer = setTimeout(() => renderSheet(target), 150);
+    }
+    updateCounter();
+  });
 
-// IntersectionObserver wakes paused writers; there are no offscreen polling timers.
-const visibleTypewriters = new WeakSet();
-const textJobs = new Map();
-let textFrame = 0;
-const typewriterObserver = new IntersectionObserver((entries) => {
-  for (const entry of entries) {
-    if (entry.isIntersecting) visibleTypewriters.add(entry.target);
-    else {
-      visibleTypewriters.delete(entry.target);
-      for (const job of textJobs.values()) {
-        if (job.span.parentElement !== entry.target) continue;
-        job.last = null;
-        job.span.classList.remove('is-typing');
+  function zoomPaper(key) {
+    if (!pages.firstElementChild) return;
+    const bounds = reader.getBoundingClientRect();
+    const x = bounds.left + reader.clientWidth / 2;
+    const y = bounds.top + reader.clientHeight / 2;
+    const sheet = Array.from(pages.children).find(item => item.getBoundingClientRect().bottom >= y)
+      || pages.lastElementChild;
+    const before = sheet.getBoundingClientRect();
+    const next = Math.min(4, Math.max(1, paperZoom * (key === '-' ? 0.8 : 1.25)));
+    pages.style.setProperty('--paper-zoom', next);
+    const after = sheet.getBoundingClientRect();
+    reader.scrollBy(after.left + (x - before.left) * next / paperZoom - x,
+                    after.top + (y - before.top) * next / paperZoom - y);
+    paperZoom = next;
+  }
+  paperTools.addEventListener('click', event => {
+    if (event.target.dataset.zoom) zoomPaper(event.target.dataset.zoom);
+  });
+  imageViewer.addEventListener('keydown', event => {
+    if (reader.hidden || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (['+', '=', '-'].includes(event.key)) {
+      event.preventDefault();
+      zoomPaper(event.key);
+    }
+  });
+
+  async function openPaper(link) {
+    frame.hidden = true;
+    reader.hidden = false;
+    paperTools.hidden = false;
+    counter.value = '';
+    paperTools.querySelector('a').href = link.href;
+    imageViewer.setAttribute('aria-label', link.getAttribute('aria-label') || 'PDF preview');
+    pages.textContent = 'Loading PDF…';
+    showViewer(link);
+    reader.scrollTo(0, 0);
+    let task;
+    try {
+      const pdfjs = await import('/assets/vendor/pdfjs/pdf.min.mjs');
+      if (!imageViewer.open || reader.hidden || pdfTask) return;
+      pdfjs.GlobalWorkerOptions.workerSrc = '/assets/vendor/pdfjs/pdf.worker.min.mjs';
+      task = pdfTask = pdfjs.getDocument(link.href);
+      const pdf = await task.promise;
+      pages.replaceChildren();
+      for (let n = 1; n <= pdf.numPages; n++) {
+        const page = await pdf.getPage(n);
+        if (task !== pdfTask) return;
+        const viewport = page.getViewport({ scale: 1 });
+        const sheet = document.createElement('div');
+        sheet.className = 'paper-sheet';
+        sheet.style.aspectRatio = viewport.width + ' / ' + viewport.height;
+        sheet.setAttribute('role', 'group');
+        sheet.setAttribute('aria-label', 'Page ' + n);
+        sheet.innerHTML = '<div class="text-layer"></div>';
+        pages.append(sheet);
+        sheets.set(sheet, { page, viewport });
+        pageResize.observe(sheet);
+        pageObserver.observe(sheet);
+
+        // Keep all text searchable, even before the page bitmap is needed.
+        const layer = new pdfjs.TextLayer({
+          textContentSource: page.streamTextContent(), container: sheet.firstChild, viewport
+        });
+        await layer.render();
+        if (task !== pdfTask) return;
+        for (const annotation of await page.getAnnotations()) {
+          if (annotation.subtype !== 'Link' || !/^https?:/.test(annotation.url)) continue;
+          const [x1, y1, x2, y2] = viewport.convertToViewportRectangle(annotation.rect);
+          const anchor = document.createElement('a');
+          anchor.href = annotation.url;
+          anchor.target = '_blank';
+          anchor.rel = 'noopener noreferrer';
+          anchor.setAttribute('aria-label', annotation.url);
+          anchor.style.left = Math.min(x1, x2) / viewport.width * 100 + '%';
+          anchor.style.top = Math.min(y1, y2) / viewport.height * 100 + '%';
+          anchor.style.width = Math.abs(x2 - x1) / viewport.width * 100 + '%';
+          anchor.style.height = Math.abs(y2 - y1) / viewport.height * 100 + '%';
+          sheet.append(anchor);
+        }
+      }
+      updateCounter();
+    } catch (error) {
+      if (!reader.hidden && (!task || task === pdfTask)) {
+        pages.textContent = 'Preview unavailable. Use the Open full PDF link above.';
       }
     }
   }
-  scheduleTextFrame();
-});
 
-const scheduleTextFrame = () => {
-  if (textFrame || document.hidden) return;
-  const runnable = [...textJobs.values()].some((job) =>
-      job.erasing || visibleTypewriters.has(job.span.parentElement));
-  if (runnable) textFrame = requestAnimationFrame(advanceText);
-};
-
-const advanceText = (now) => {
-  textFrame = 0;
-  for (const [span, job] of textJobs) {
-    if (!isCurrent(job.details, job.token)) {
-      textJobs.delete(span);
-      job.resolve(false);
-      continue;
-    }
-    if (!job.erasing && !visibleTypewriters.has(span.parentElement)) {
-      job.last = null;
-      span.classList.remove('is-typing');
-      continue;
-    }
-    span.classList.add('is-typing');
-    const elapsed = job.last == null ? 0 : now - job.last;
-    const count = Math.max(1, Math.floor(elapsed / job.speed));
-    if (job.last != null && elapsed < job.speed) continue;
-    job.last = now;
-    job.length = job.erasing ? Math.max(0, job.length - count) :
-        Math.min(job.text.length, job.length + count);
-    span.textContent = job.text.slice(0, job.length);
-    if (job.length === (job.erasing ? 0 : job.text.length)) {
-      textJobs.delete(span);
-      span.classList.remove('is-typing');
-      job.resolve(true);
-    }
-  }
-  scheduleTextFrame();
-};
-
-const animateText = (details, span, token, erasing) => new Promise((resolve) => {
-  textJobs.set(span, {details, span, token, erasing, resolve,
-    text: erasing ? span.textContent : span.dataset.text || '',
-    length: span.textContent.length, last: null,
-    speed: erasing ? UNTYPE_SPEED : TYPE_SPEED});
-  scheduleTextFrame();
-});
-const typeText = (details, span, token) => animateText(details, span, token, false);
-const untypeText = (details, span, token) => animateText(details, span, token, true);
-
-const cancelTextJobs = (details) => {
-  for (const [span, job] of textJobs) {
-    if (job.details !== details) continue;
-    textJobs.delete(span);
-    span.classList.remove('is-typing');
-    job.resolve(false);
-  }
-};
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    cancelAnimationFrame(textFrame);
-    textFrame = 0;
-    textJobs.forEach((job) => { job.last = null; });
-  } else scheduleTextFrame();
-});
-
-const measure = (details) =>
-    details.firstElementChild ? details.firstElementChild.scrollHeight : 0;
-
-const openEntryDetails = async (details, delay) => {
-  const token = Symbol('open');
-  runTokens.set(details, token);
-  cancelTextJobs(details);
-
-  if (delay) await wait(delay);
-  if (!isCurrent(details, token)) return;
-
-  details.classList.add('is-open');
-  details.setAttribute('aria-hidden', 'false');
-  details.style.maxHeight = measure(details) + 'px';
-
-  if (reducedMotion.matches) {
-    details.querySelectorAll('.typewriter')
-        .forEach((span) => (span.textContent = span.dataset.text || ''));
-    details.style.maxHeight = measure(details) + 'px';
-    return;
-  }
-
-  await wait(SLIDE_DURATION);
-  if (!isCurrent(details, token)) return;
-
-  // Each visible line can start even when an earlier line is offscreen.
-  await Promise.all(Array.from(details.querySelectorAll('.typewriter'),
-      (span) => typeText(details, span, token)));
-};
-
-const closeEntryDetails = async (details, delay) => {
-  const token = Symbol('close');
-  runTokens.set(details, token);
-  cancelTextJobs(details);
-  details.setAttribute('aria-hidden', 'true');
-
-  if (delay) await wait(delay);
-  if (!isCurrent(details, token)) return;
-
-  if (reducedMotion.matches) {
-    details.classList.remove('is-open');
-    details.style.maxHeight = '';
-    details.querySelectorAll('.typewriter')
-        .forEach((span) => (span.textContent = ''));
-    return;
-  }
-
-  const spans = Array.from(details.querySelectorAll('.typewriter')).reverse();
-  for (const span of spans) {
-    if (!await untypeText(details, span, token)) return;
-  }
-
-  details.classList.remove('is-open');
-  details.style.maxHeight = '';
-};
-
-let experienceExpanded = false;
-if (experienceToggle) experienceToggle.hidden = true;
-
-if (experienceMount && experienceToggle) {
-  const toggleExperience = () => {
-    experienceExpanded = !experienceExpanded;
-    experienceToggle.setAttribute('aria-expanded', String(experienceExpanded));
-    experienceToggle.textContent = experienceExpanded ? 'Hide details' : 'See details';
-
-    experienceMount.querySelectorAll('[data-full-only]')
-        .forEach((element) => { element.hidden = !experienceExpanded; });
-
-    const all = Array.from(experienceMount.querySelectorAll('.entry-details'));
-    const ordered = experienceExpanded ? all : all.slice().reverse();
-
-    ordered.forEach((details, index) => {
-      const delay = index * STAGGER;
-      if (experienceExpanded)
-        openEntryDetails(details, delay);
-      else
-        closeEntryDetails(details, delay);
-    });
-  };
-  experienceToggle.addEventListener('click', toggleExperience);
-}
-
-if (experienceMount) {
-  fetch(EXPERIENCE_DATA)
-      .then((response) => {
-        if (!response.ok)
-          throw new Error(response.status + ' ' + response.statusText);
-        return response.json();
-      })
-      .then((data) => {
-        const fragment = document.createDocumentFragment();
-
-        (data.sections || []).forEach((section) => {
-          if (section.label) {
-            const label = document.createElement('h3');
-            label.className = 'bullets-label';
-            if (section.fullOnly) {
-              label.dataset.fullOnly = '';
-              label.hidden = !experienceExpanded;
-            }
-            label.textContent = section.label;
-            fragment.appendChild(label);
-          }
-
-          const list = document.createElement('ul');
-          list.className = 'bullets';
-          const showLogos = section.showLogos !== false;
-          if (!showLogos) list.classList.add('entries-without-logos');
-          if (section.fullOnly) {
-            list.dataset.fullOnly = '';
-            list.hidden = !experienceExpanded;
-          }
-          (section.entries ||
-           []).forEach((entry) => list.appendChild(buildEntry(entry, showLogos)));
-          fragment.appendChild(list);
-        });
-
-        experienceMount.replaceChildren(fragment);
-        experienceMount.setAttribute('aria-busy', 'false');
-        if (!experienceToggle) return;
-
-        experienceToggle.hidden = false;
-        experienceMount.querySelectorAll('.entry-description li')
-            .forEach((line) => typewriterObserver.observe(line));
-        const detailsObserver = new ResizeObserver((entries) => {
-          for (const {target} of entries) {
-            const details = target.parentElement;
-            if (details.classList.contains('is-open'))
-              details.style.maxHeight = target.scrollHeight + 'px';
-          }
-        });
-        experienceMount.querySelectorAll('.entry-details-inner')
-            .forEach((inner) => detailsObserver.observe(inner));
-        if (experienceExpanded) {
-          experienceMount.querySelectorAll('.entry-details')
-              .forEach((details) => openEntryDetails(details, 0));
-        }
-      })
-      .catch((error) => {
-        console.error('could not load experience data:', error);
-        experienceMount.setAttribute('aria-busy', 'false');
-        if (experienceToggle) experienceToggle.hidden = true;
-        const message = document.createElement('p');
-        message.textContent = 'Experience details could not load. ';
-        const resume = document.createElement('a');
-        resume.href = '/resume.pdf';
-        resume.target = '_blank';
-        resume.rel = 'noopener noreferrer';
-        resume.textContent = 'View my résumé instead.';
-        message.appendChild(resume);
-        experienceMount.replaceChildren(message);
-      });
-}
-
-// Use a native modal above the page content.
-const imageViewer = document.createElement('dialog');
-imageViewer.className = 'image-viewer';
-imageViewer.setAttribute('aria-label', 'Image preview');
-imageViewer.innerHTML = `
-  <div class="image-viewer-content">
-    <img alt="">
-    <button type="button" aria-label="Close image preview">&times;</button>
-  </div>`;
-document.body.appendChild(imageViewer);
-
-const previewImage = imageViewer.querySelector('img');
-imageViewer.querySelector('button').addEventListener('click', () => imageViewer.close());
-imageViewer.addEventListener('click', (event) => {
-  if (event.target === imageViewer) imageViewer.close();
-});
-imageViewer.addEventListener('close', () => previewImage.removeAttribute('src'));
-
-document.querySelectorAll('.project-images img, img.pfp').forEach((image) => {
-  image.classList.add('image-preview-trigger');
-  image.tabIndex = 0;
-  image.setAttribute('role', 'button');
-  image.setAttribute('aria-haspopup', 'dialog');
-  image.setAttribute('aria-label', `Open ${image.alt || 'image'}`);
-  const openImage = () => {
-    previewImage.src = image.dataset.previewSrc || image.currentSrc || image.src;
-    previewImage.alt = image.alt;
-    imageViewer.showModal();
-  };
-  image.addEventListener('click', openImage);
-  image.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') {
+  document.querySelectorAll('.paper-preview').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      openImage();
-    }
+      openPaper(link);
+    });
   });
-});
+
+  document.querySelectorAll('.project-images > img, img.pfp').forEach((image) => {
+    image.classList.add('image-preview-trigger');
+    image.tabIndex = 0;
+    image.setAttribute('role', 'button');
+    image.setAttribute('aria-haspopup', 'dialog');
+    image.setAttribute('aria-label', `Open ${image.alt || 'image'}`);
+    const openImage = () => {
+      imageViewer.setAttribute('aria-label', 'Image preview');
+      caption.textContent = image.dataset.caption?.trim() || '';
+      caption.hidden = !caption.textContent;
+      if (!caption.hidden) imageViewer.setAttribute('aria-describedby', caption.id);
+      previewImage.alt = image.alt;
+      showViewer(image);
+      loadPhoto();
+    };
+    image.addEventListener('click', openImage);
+    image.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openImage();
+      }
+    });
+  });
+}

@@ -5,9 +5,9 @@ Requires FFmpeg with libx264 and libwebp. Run from any directory:
     python tools/optimize_media.py --ffmpeg /path/to/ffmpeg
 
 Originals remain untouched. Desktop videos fit within 1280x720 without
-upscaling. Mobile videos use the same centered framing as object-fit: cover,
-cropped to 9:16 and encoded at 432x768. Both retain the full source duration,
-with bitrate caps to keep visually noisy clips within a useful download size.
+upscaling. Mobile videos use 432x768 tracked crops with centered fallbacks.
+The tracked FRC edit skips the opening volley. Bitrate caps keep visually
+noisy clips within a useful download size.
 """
 
 import argparse
@@ -35,13 +35,26 @@ DESKTOP_FILTER = (
 MOBILE_CROP = "crop=w='min(iw,ih*9/16)':h='min(ih,iw*16/9)'"
 MOBILE_SCALE = "scale=432:768:flags=lanczos"
 MOBILE_FILTER = f"{MOBILE_CROP},{MOBILE_SCALE}"
-# FFmpeg crop x positions in source pixels. The y crop stays centered.
-MOBILE_HORIZONTAL_CROPS = {
-    "tar_drone_flight.mov": "(iw-ow)/2+294",
-    # Hold through the first volley, ease right from 2.40 to 4.12 s, then hold.
+
+
+def pan(start, end, distance):
+    """Smoothstep displacement in source pixels, timed before playback speedup."""
+    u = f"clip((t-{start})/({end}-{start}),0,1)"
+    return f"({distance})*{u}*{u}*(3-2*{u})"
+
+
+# Fixed-size windows. Move just one axis and leave space for the title on the right.
+MOBILE_CROPS = {
+    # Establish the pilot, then pan right and let the drone climb in frame.
+    "tar_drone_flight.mov": f"crop=594:1056:'390+{pan(0.33, 2.94, 536)}':12",
+    # Trim after the pan calculation so its keyframes stay in source time.
     "shooting_targeting_algorithm.MOV": (
-        "st(0,clip((t-2.40)/(4.12-2.40),0,1));"
-        "(iw-ow)/2+524*ld(0)*ld(0)*(3-2*ld(0))"
+        f"crop=608:1080:'548+{pan(2.32, 4.10, 762)}-{pan(4.14, 4.94, 352)}':0"
+        ",trim=start=2.25,setpts=PTS-STARTPTS"
+    ),
+    # Follow the bright structure through the orbit, then reveal the return path.
+    "einstein_lidar.mp4": (
+        f"crop=554:984:'804-{pan(0, 3.25, 310)}+{pan(4.4, 8, 184)}':0"
     ),
 }
 
@@ -70,17 +83,16 @@ def describe(ffprobe, path):
     }
 
 
-def optimize(ffmpeg, ffprobe, filename):
+def optimize(ffmpeg, ffprobe, filename, tracked_only=False):
     source = MEDIA / filename
     outputs = []
     stem = source.stem.lower()
-    variants = [
+    variants = [] if tracked_only else [
         (f"optimized/{stem}.mp4", DESKTOP_FILTER, "26", "1800k", "3600k"),
         (f"optimized/{stem}-mobile.mp4", MOBILE_FILTER, "28", "650k", "1300k"),
     ]
-    crop_x = MOBILE_HORIZONTAL_CROPS.get(filename)
-    if crop_x is not None:
-        crop = f"{MOBILE_CROP}:x='{crop_x}',{MOBILE_SCALE}"
+    if filename in MOBILE_CROPS:
+        crop = f"{MOBILE_CROPS[filename]},{MOBILE_SCALE}"
         variants.append((f"mobile_cover_video/{stem}.mp4", crop, "28", "650k", "1300k"))
 
     for path, video_filter, quality, maxrate, bufsize in variants:
@@ -89,7 +101,9 @@ def optimize(ffmpeg, ffprobe, filename):
         run([
             ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
             "-filter_threads", "1", "-i", str(source),
-            "-map", "0:v:0", "-map_metadata", "-1", "-an", "-sn", "-dn",
+            "-map", "0:v:0", "-map_metadata", "-1", "-map_metadata:s", "-1",
+            "-map_chapters", "-1", "-an", "-sn", "-dn", "-fflags", "+bitexact",
+            "-flags:v", "+bitexact", "-bsf:v", "filter_units=remove_types=6",
             "-vf", f"{video_filter},fps=24,setsar=1",
             "-c:v", "libx264", "-preset", "medium", "-crf", quality,
             "-maxrate", maxrate, "-bufsize", bufsize,
@@ -115,6 +129,8 @@ def poster(ffmpeg, suffix, video_filter, timestamp):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tracked-only", action="store_true",
+                        help="Only rebuild custom portrait videos and their poster")
     parser.add_argument("--ffmpeg", default=shutil.which("ffmpeg"),
                         help="Path to FFmpeg; ffprobe must be beside it or on PATH")
     parser.add_argument("--poster-time", type=float, default=2.5,
@@ -128,10 +144,15 @@ def main():
     if not ffprobe:
         parser.error("ffprobe must be installed alongside FFmpeg or on PATH")
 
+    sources = MOBILE_CROPS if arguments.tracked_only else SOURCES
     with ThreadPoolExecutor(max_workers=2) as pool:
-        videos = list(pool.map(lambda name: optimize(ffmpeg, ffprobe, name), SOURCES))
-    posters = [poster(ffmpeg, "", DESKTOP_FILTER, arguments.poster_time),
-               poster(ffmpeg, "-mobile", MOBILE_FILTER, arguments.poster_time)]
+        videos = list(pool.map(lambda name: optimize(ffmpeg, ffprobe, name, arguments.tracked_only), sources))
+    posters = []
+    if not arguments.tracked_only:
+        posters.append(poster(ffmpeg, "", DESKTOP_FILTER, arguments.poster_time))
+    # Trim after cropping so the pan uses the original frame timestamps.
+    crop = f"{MOBILE_CROPS[SOURCES[0]]},trim=start={arguments.poster_time},{MOBILE_SCALE}"
+    posters.append(poster(ffmpeg, "-mobile", crop, 0))
     print(json.dumps({"videos": videos, "posters": posters}, indent=2))
 
 
